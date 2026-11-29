@@ -196,6 +196,9 @@ run dev`, or any unconfigured build — the Sentry SDK is tree-shaken out of the
 bundle entirely, so there is nothing to switch off and the app cannot phone
 home.
 
+It reports errors only: no performance tracing, session replay, logs or metrics,
+and no console or click breadcrumbs.
+
 Spellbook serves no API of its own, so on a bare static host (Cloudflare Pages,
 `npm run serve`) the consent check 404s and reporting stays off regardless.
 
