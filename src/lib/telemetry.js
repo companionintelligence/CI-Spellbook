@@ -8,9 +8,17 @@
  * unconfigured build, not an opted-out one. `initTelemetry` is safe to call
  * more than once and safe to call when reporting is disabled.
  *
- * Nothing user-identifying is sent — `sendDefaultPii` is off, there is no
- * session replay and no tracing, and every payload goes through `beforeSend`
- * first.
+ * Errors only: no performance tracing, session replay, logs or metrics, fixed in
+ * code so that no build variable turns them back on. None of those passes through
+ * `beforeSend`, and traces and replays carry the page's address with its query
+ * string.
+ *
+ * What leaves is error events, release-health sessions (release, environment,
+ * browser, status) and the SDK's counts of what it dropped. `sendDefaultPii` is
+ * off. An error event is cut down first: `filterBreadcrumb` records no console,
+ * click or key-press breadcrumbs, and `beforeSend` redacts credentials and home
+ * paths and removes query strings, hashes and the SDK's copies of thrown objects
+ * and listener arguments. The error's own message is still free text.
  *
  * See `docs/operations/error-reporting.md`.
  */
@@ -108,6 +116,27 @@ const MAX_STRING_LENGTH = 8000;
 
 const MAX_DEPTH = 8;
 
+/** A run of text with no space or quote in it: what an address in a sentence looks like. */
+const TOKEN_PATTERN = /[^\s"'<>`]+/g;
+
+/**
+ * Cut the query string and hash off every address inside a string. An address
+ * turns up in an error message, an extra value or a stack frame's file name (the
+ * page's own, for a script written into it), where `scrubUrl` never looks. Only
+ * a token with a `/` ahead of its `?` or `#` counts, so "C#" and "#tag" are
+ * left alone. Split into tokens first: one pattern over the whole string
+ * backtracks quadratically on a long run without spaces.
+ *
+ * Browser-only, so not among the shared fixtures.
+ */
+function scrubAddresses(value) {
+  return value.replace(TOKEN_PATTERN, (token) => {
+    const cut = token.search(/[?#]/);
+
+    return cut > 0 && token.lastIndexOf('/', cut) !== -1 ? token.slice(0, cut) : token;
+  });
+}
+
 export function scrubString(value) {
   let scrubbed = value;
 
@@ -118,6 +147,9 @@ export function scrubString(value) {
   for (const pattern of SECRET_PATTERNS) {
     scrubbed = scrubbed.replace(pattern, '[Filtered]');
   }
+
+  // After the secrets, so a password holding `?` is gone before an address is cut there.
+  scrubbed = scrubAddresses(scrubbed);
 
   if (scrubbed.length > MAX_STRING_LENGTH) {
     return `${scrubbed.slice(0, MAX_STRING_LENGTH)}… [truncated]`;
@@ -165,7 +197,8 @@ const URL_VALUED_HEADERS = ['referer', 'referrer', 'location'];
  * crumbs. fetch/xhr carry `data.url` with the full query string, while console
  * crumbs carry the joined `message` plus the raw `data.arguments` — whatever
  * the app happened to log. Handling only navigation `from`/`to` leaves all of
- * that untouched.
+ * that untouched. Console and dom crumbs are not recorded at all
+ * (`filterBreadcrumb`); this still covers one that reaches an event.
  */
 function scrubBreadcrumb(breadcrumb) {
   if (typeof breadcrumb.message === 'string') {
@@ -193,6 +226,34 @@ function scrubBreadcrumb(breadcrumb) {
   breadcrumb.data = data;
 }
 
+/**
+ * What `beforeBreadcrumb` records.
+ *
+ * Console and dom (`ui.*`) crumbs are not recorded at all. Both are free text
+ * that no rule can tell apart from the user's own: a console line carries its
+ * arguments, and a click or key press carries the element's `aria-label`,
+ * `title`, `alt` and `name`. Request and navigation crumbs stay.
+ *
+ * The rest are scrubbed as they are recorded, so an unsent crumb never sits in
+ * the scope with a query string in it. Fails closed — a crumb that cannot be
+ * scrubbed is dropped rather than sent.
+ */
+export function filterBreadcrumb(breadcrumb) {
+  const category = breadcrumb.category ?? '';
+
+  if (category === 'console' || category.startsWith('ui.')) {
+    return null;
+  }
+
+  try {
+    scrubBreadcrumb(breadcrumb);
+  } catch {
+    return null;
+  }
+
+  return breadcrumb;
+}
+
 export function scrubBrowserEvent(event) {
   if (shouldDropEvent(event)) {
     return null;
@@ -209,6 +270,11 @@ export function scrubBrowserEvent(event) {
   }
 
   if (event.extra) {
+    // The SDK's own copies of whatever was in hand: a thrown or rejected plain
+    // object, and the arguments of a listener or timer that threw (an element
+    // among them is written out with its attributes).
+    delete event.extra.__serialized__;
+    delete event.extra.arguments;
     event.extra = scrubValue(event.extra);
   }
 
@@ -244,9 +310,10 @@ export function scrubBrowserEvent(event) {
     scrubBreadcrumb(breadcrumb);
   }
 
-  // Stack frames: collapse home directories in paths, and drop any captured
-  // locals. `filename` is deliberately only home-collapsed and never redacted
-  // further — Sentry groups issues on it.
+  // Stack frames: drop any captured locals, and run the string rules over the
+  // paths. They collapse home directories and cut a query string, which a script
+  // written into the page leaves in `filename` (it is the page's own address).
+  // The rest of the path stays — Sentry groups issues on it.
   for (const exception of (event.exception && event.exception.values) || []) {
     for (const frame of (exception.stacktrace && exception.stacktrace.frames) || []) {
       delete frame.vars;
@@ -357,30 +424,21 @@ export async function initTelemetry() {
     environment: import.meta.env.VITE_CI_ENVIRONMENT?.trim() || import.meta.env.MODE,
     release: import.meta.env.VITE_SENTRY_RELEASE?.trim() || undefined,
     enabled: true,
-    integrations: [
-      Sentry.browserTracingIntegration(),
-      Sentry.replayIntegration({ maskAllText: true, blockAllMedia: true }),
-    ],
-    tracesSampleRate: Number(import.meta.env.VITE_SENTRY_TRACES_SAMPLE_RATE ?? 0.1),
-    replaysSessionSampleRate: Number(import.meta.env.VITE_SENTRY_REPLAYS_SESSION_SAMPLE_RATE ?? 0.1),
-    replaysOnErrorSampleRate: Number(import.meta.env.VITE_SENTRY_REPLAYS_ON_ERROR_SAMPLE_RATE ?? 1),
-    enableMetrics: import.meta.env.VITE_SENTRY_ENABLE_METRICS !== 'false',
-    enableLogs: import.meta.env.VITE_SENTRY_ENABLE_LOGS !== 'false',
+    // Errors only, fixed here rather than read from the build. A trace and a
+    // replay carry the page's address with its query string, and a replay the
+    // console and the page too. Neither passes through `beforeSend`, so no rule
+    // above can reach them: no tracing or replay integration. Logs and metrics,
+    // which have no scrubber either, are off; `beforeSendLog` and
+    // `beforeSendMetric` hold them off in an SDK release that drops the two flags.
+    // tests/telemetry-egress.spec.js checks it in a browser.
+    tracesSampleRate: 0,
+    enableLogs: false,
+    enableMetrics: false,
+    beforeSendLog: () => null,
+    beforeSendMetric: () => null,
     sendDefaultPii: false,
     beforeSend: scrubBrowserEvent,
-    // Belt and braces: `beforeSend` already scrubs the crumbs attached to an
-    // event, but scrubbing at record time means an unsent crumb never sits in
-    // the scope with a query string in it. Fails closed — a crumb we could not
-    // scrub is dropped rather than sent.
-    beforeBreadcrumb: (breadcrumb) => {
-      try {
-        scrubBreadcrumb(breadcrumb);
-      } catch {
-        return null;
-      }
-
-      return breadcrumb;
-    },
+    beforeBreadcrumb: filterBreadcrumb,
   });
 
   initialized = true;

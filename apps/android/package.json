@@ -1,0 +1,26 @@
+{
+  "name": "@ci/spellbook-android",
+  "version": "0.0.0",
+  "private": true,
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "description": "Native Android shell (Capacitor) wrapping the Spellbook Vite build. Standalone project (NOT part of the root npm install): it consumes the web build through webDir, not as a dependency.",
+  "scripts": {
+    "build:web": "cd ../.. && npm run build",
+    "sync": "cap sync android",
+    "build": "npm run build:web && npm run sync",
+    "open": "cap open android",
+    "android": "cap run android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.0",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.0",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.3"
+  }
+}

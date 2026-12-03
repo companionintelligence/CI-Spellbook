@@ -7,75 +7,75 @@
     "marketplaceId": "ci-spellbook",
     "website": "ci.computer"
   },
-  "meta": { "fps": 30, "transitionSeconds": 0.5, "pacing": "fit", "pacingTail": 0.15 },
+  "meta": {
+    "fps": 30,
+    "transitionSeconds": 0.5,
+    "pacing": "fit",
+    "pacingTail": 0.15
+  },
   "chapters": {
-    "first-run": "First run",
+    "first-run": "The shelf",
     "read": "Read a card",
     "search": "Search"
   },
-  "media": { "music": "assets/media/ci-campaign-bed.mp3", "musicLufs": -22 },
-  "master": [
-    {
-      "ref": "search-hits",
-      "chapter": "read",
-      "title": "Search one word. Surface the right tools.",
-      "caption": "Spellbook turns markdown into a searchable shelf.",
-      "narration": "Search one word and the relevant tools surface immediately.",
-      "minSeconds": 7
-    },
-    {
-      "ref": "open-card",
-      "title": "Open a card. Get the practical answer.",
-      "caption": "Less digging. More doing.",
-      "narration": "Open a card and get the practical answer without digging through a long manual.",
-      "minSeconds": 7
-    },
-    {
-      "ref": "card-depth",
-      "title": "Steps. Commands. Caveats.",
-      "caption": "The whole tool stays together.",
-      "narration": "Steps, commands, and caveats stay together in one readable card.",
-      "minSeconds": 6.5
-    },
-    {
-      "ref": "shelf-breadth",
-      "chapter": "read",
-      "title": "One shelf. Many kinds of work.",
-      "caption": "A consistent shape for practical knowledge.",
-      "narration": "The same shelf can cover many kinds of work while keeping a consistent shape.",
-      "minSeconds": 7
-    },
-    {
-      "ref": "search-empty",
-      "title": "A miss stays clear.",
-      "caption": "Reset and try the next word.",
-      "narration": "When nothing matches, the empty state is clear and the reset stays in reach.",
-      "minSeconds": 6.5
-    },
-    {
-      "ref": "recap",
-      "caption": "Markdown becomes a searchable shelf of practical tools.",
-      "narration": "Markdown files become a searchable shelf of practical tools.",
-      "minSeconds": 6.5
-    },
-    {
-      "ref": "close",
-      "caption": "ci.computer",
-      "cta": "Open Companion Spellbook",
-      "tagline": "UnCloud your life.",
-      "url": "ci.computer",
-      "narration": "Open Companion Spellbook at ci dot computer. UnCloud your life.",
-      "minSeconds": 7.7
-    }
-  ],
+  "media": {
+    "music": "assets/media/ci-campaign-bed-110.mp3",
+    "musicLufs": -22
+  },
   "scenes": [
+    {
+      "id": "no-directory",
+      "kind": "feature",
+      "seconds": 7,
+      "title": "There is no App Store for local AI",
+      "caption": "Every tool is somebody's repo. There is no shelf.",
+      "narration": "Cloud AI has one address. Local AI is a thousand repositories, and nobody hands you the list.",
+      "items": [
+        {
+          "label": "Where the tools are",
+          "value": "GitHub"
+        },
+        {
+          "label": "How you hear",
+          "value": "word of mouth"
+        },
+        {
+          "label": "A directory",
+          "value": "none"
+        }
+      ],
+      "reveal": "paced"
+    },
+    {
+      "id": "where-people-quit",
+      "kind": "feature",
+      "seconds": 6,
+      "title": "Most people quit right about here",
+      "caption": "Not because the tools are bad. Because they're invisible.",
+      "narration": "So you try the one you heard of, hit a dead README, and stop looking.",
+      "items": [
+        {
+          "label": "Tools you tried",
+          "value": "one"
+        },
+        {
+          "label": "Tools you didn't",
+          "value": "hundreds"
+        }
+      ],
+      "reveal": "paced",
+      "transition": "cut"
+    },
     {
       "id": "open",
       "kind": "intro",
       "seconds": 4.5,
       "title": "Spellbook",
-      "caption": "A shelf of tools, rendered from markdown.",
-      "narration": "This is Spellbook, from Companion Intelligence."
+      "caption": "797 tools across 16 shelves. On your machine, not ours.",
+      "narration": "Spellbook is that list. Sixteen shelves, seven hundred and ninety-seven tools, and it runs offline.",
+      "mark": "./assets/app-icon.png",
+      "reveal": "paced",
+      "transition": "hold"
     },
     {
       "id": "first-run",
@@ -87,9 +87,23 @@
       "shots": [
         {
           "id": "library-first-run",
-          "url": "spellbook.local",
+          "url": "spellbook-living-room-server-acme.ci.computer",
           "alt": "The Spellbook shelf on first load: logo, search bar, and the grid of category cards.",
-          "motion": "push-in",
+          "motion": "pull-back",
+          "focus": {
+            "landscape": {
+              "x": 0,
+              "y": 0.185,
+              "w": 0.538,
+              "h": 0.538
+            },
+            "portrait": {
+              "x": 0.131,
+              "y": 0,
+              "w": 0.738,
+              "h": 0.738
+            }
+          },
           "capture": {
             "path": "/",
             "waitFor": "[id^='card-']",
@@ -106,7 +120,9 @@
                 "eval": "() => { document.head.insertAdjacentHTML('beforeend', '<style>#cards-container{pointer-events:none!important}</style>'); }"
               }
             ],
-            "mask": ["aside[aria-label='Debug panel']"]
+            "mask": [
+              "aside[aria-label='Debug panel']"
+            ]
           }
         }
       ]
@@ -116,14 +132,28 @@
       "kind": "screen",
       "chapter": "first-run",
       "seconds": 5,
-      "caption": "Scroll the shelf. Every card is a curated list.",
-      "narration": "Scroll down and the rest of the shelf is there.",
+      "caption": "Sixteen shelves, sorted by the job — not the vendor.",
+      "narration": "Sixteen shelves, sorted by the job you are doing, not by who is selling it.",
       "shots": [
         {
           "id": "library-scrolled",
-          "url": "spellbook.local",
+          "url": "spellbook-living-room-server-acme.ci.computer",
           "alt": "Further down the Spellbook shelf, showing later rows of category cards.",
           "motion": "drift-down",
+          "focus": {
+            "landscape": {
+              "x": 0.231,
+              "y": 0.081,
+              "w": 0.538,
+              "h": 0.538
+            },
+            "portrait": {
+              "x": 0.131,
+              "y": 0.001,
+              "w": 0.738,
+              "h": 0.738
+            }
+          },
           "capture": {
             "path": "/",
             "waitFor": "[id^='card-']",
@@ -136,12 +166,17 @@
               {
                 "eval": "() => { document.head.insertAdjacentHTML('beforeend', '<style>#cards-container{pointer-events:none!important}</style>'); }"
               },
-              { "scroll": 900 }
+              {
+                "scroll": 900
+              }
             ],
-            "mask": ["aside[aria-label='Debug panel']"]
+            "mask": [
+              "aside[aria-label='Debug panel']"
+            ]
           }
         }
-      ]
+      ],
+      "transition": "cut"
     },
     {
       "id": "shelf-breadth",
@@ -153,9 +188,23 @@
       "shots": [
         {
           "id": "shelf-self-hosting",
-          "url": "spellbook.local",
+          "url": "spellbook-living-room-server-acme.ci.computer",
           "alt": "The self-hosting end of the Spellbook shelf, with the Self-Hosting, Home Server and Smart Home card at the top of the frame.",
           "motion": "push-in",
+          "focus": {
+            "landscape": {
+              "x": 0.32,
+              "y": 0,
+              "w": 0.68,
+              "h": 0.68
+            },
+            "portrait": {
+              "x": 0.131,
+              "y": 0,
+              "w": 0.738,
+              "h": 0.738
+            }
+          },
           "capture": {
             "path": "/",
             "waitFor": "[id^='card-']",
@@ -172,14 +221,51 @@
                 "eval": "() => { document.querySelector('#card-home-automation').closest('.group').scrollIntoView({ block: 'start' }); }"
               }
             ],
-            "mask": ["aside[aria-label='Debug panel']"]
+            "mask": [
+              "aside[aria-label='Debug panel']"
+            ]
           }
-        },
+        }
+      ],
+      "transition": "cut"
+    },
+    {
+      "id": "open-card",
+      "kind": "screen",
+      "chapter": "read",
+      "seconds": 3.5,
+      "caption": "Click a card.",
+      "narration": "Click one and it opens.",
+      "shots": [
         {
-          "id": "shelf-hardware",
-          "url": "spellbook.local",
-          "alt": "The last card on the Spellbook shelf: Hardware, STEM and Edge Labs.",
+          "id": "card-ai-agents-closed",
+          "url": "spellbook-living-room-server-acme.ci.computer",
+          "alt": "The shelf before anything is opened, framed on the closed AI Agents, Research and Models tile.",
           "motion": "push-in",
+          "focus": {
+            "landscape": {
+              "x": 0.11,
+              "y": 0,
+              "w": 0.78,
+              "h": 0.78
+            },
+            "portrait": {
+              "x": 0.131,
+              "y": 0,
+              "w": 0.738,
+              "h": 0.738
+            }
+          },
+          "pointer": {
+            "landscape": {
+              "x": 0.5,
+              "y": 0.29
+            },
+            "portrait": {
+              "x": 0.5,
+              "y": 0.325
+            }
+          },
           "capture": {
             "path": "/",
             "waitFor": "[id^='card-']",
@@ -193,27 +279,31 @@
                 "eval": "() => { document.head.insertAdjacentHTML('beforeend', '<style>#cards-container{pointer-events:none!important}</style>'); }"
               },
               {
-                "eval": "() => { document.querySelector('#card-maker-hardware').closest('.group').scrollIntoView({ block: 'start' }); }"
+                "eval": "() => { var g = document.querySelector('#card-ai-agents').closest('.group'); if (g.classList.contains('expanded')) throw new Error('closed shot: the AI Agents card is already expanded'); g.scrollIntoView({ block: 'start' }); }"
               }
             ],
-            "mask": ["aside[aria-label='Debug panel']"]
+            "mask": [
+              "aside[aria-label='Debug panel']"
+            ]
           }
         }
-      ]
+      ],
+      "transition": "cut"
     },
     {
-      "id": "open-card",
+      "id": "card-open",
       "kind": "screen",
       "chapter": "read",
-      "seconds": 7.5,
-      "caption": "Click a card. It flips to rendered markdown.",
-      "narration": "Click one and it flips. The back is a markdown file that ships inside the app.",
+      "seconds": 5,
+      "transition": "cut",
+      "caption": "The back is rendered markdown, shipped inside the app.",
+      "narration": "The back is a markdown file that ships inside the app.",
       "shots": [
         {
           "id": "card-ai-agents-open",
-          "url": "spellbook.local",
+          "url": "spellbook-living-room-server-acme.ci.computer",
           "alt": "The AI Agents card expanded and flipped, showing its rendered markdown contents.",
-          "motion": "push-in",
+          "motion": "pull-back",
           "capture": {
             "path": "/",
             "waitFor": "[id^='card-']",
@@ -226,13 +316,33 @@
               {
                 "eval": "() => { var orig = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function (arg) { var o = (arg && typeof arg === 'object') ? Object.assign({}, arg, { behavior: 'instant' }) : { block: arg === false ? 'end' : 'start', behavior: 'instant' }; return orig.call(this, o); }; }"
               },
-              { "click": ".group:has(#card-ai-agents) .card-front" },
-              { "waitFor": ".group.expanded .markdown-body" },
+              {
+                "click": ".group:has(#card-ai-agents) .card-front"
+              },
+              {
+                "waitFor": ".group.expanded .markdown-body"
+              },
               {
                 "eval": "() => { document.head.insertAdjacentHTML('beforeend', '<style>#cards-container{pointer-events:none!important}</style>'); }"
               }
             ],
-            "mask": ["aside[aria-label='Debug panel']"]
+            "mask": [
+              "aside[aria-label='Debug panel']"
+            ]
+          },
+          "focus": {
+            "landscape": {
+              "x": 0,
+              "y": 0.199,
+              "w": 0.538,
+              "h": 0.538
+            },
+            "portrait": {
+              "x": 0,
+              "y": 0.134,
+              "w": 0.738,
+              "h": 0.738
+            }
           }
         }
       ]
@@ -242,14 +352,38 @@
       "kind": "screen",
       "chapter": "read",
       "seconds": 6,
-      "caption": "Deeper in the card: every tool named, described, linked.",
-      "narration": "Every tool gets a row. What it does, and a link straight to it.",
+      "caption": "Every tool named, described, and told what it runs on.",
+      "narration": "Every tool gets a row: what it does, what it runs on, and a link straight to it.",
       "shots": [
         {
           "id": "card-ai-agents-deep",
-          "url": "spellbook.local",
+          "url": "spellbook-living-room-server-acme.ci.computer",
           "alt": "Further down the expanded AI Agents card, at the RAG and Knowledge section: a table of tools with descriptions, platforms and links.",
           "motion": "drift-down",
+          "focus": {
+            "landscape": {
+              "x": 0.08,
+              "y": 0.06,
+              "w": 0.58,
+              "h": 0.58
+            },
+            "portrait": {
+              "x": 0.131,
+              "y": 0.02,
+              "w": 0.738,
+              "h": 0.738
+            }
+          },
+          "pointer": {
+            "landscape": {
+              "x": 0.105,
+              "y": 0.355
+            },
+            "portrait": {
+              "x": 0.25,
+              "y": 0.488
+            }
+          },
           "capture": {
             "path": "/",
             "waitFor": "[id^='card-']",
@@ -262,34 +396,57 @@
               {
                 "eval": "() => { var orig = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function (arg) { var o = (arg && typeof arg === 'object') ? Object.assign({}, arg, { behavior: 'instant' }) : { block: arg === false ? 'end' : 'start', behavior: 'instant' }; return orig.call(this, o); }; }"
               },
-              { "click": ".group:has(#card-ai-agents) .card-front" },
-              { "waitFor": ".group.expanded .markdown-body" },
+              {
+                "click": ".group:has(#card-ai-agents) .card-front"
+              },
+              {
+                "waitFor": ".group.expanded .markdown-body"
+              },
               {
                 "eval": "() => { document.head.insertAdjacentHTML('beforeend', '<style>#cards-container{pointer-events:none!important}</style>'); }"
               },
-              { "wait": 400 },
               {
-                "eval": "() => { var h = document.querySelectorAll('.group.expanded .markdown-body h2')[3]; if (!h) throw new Error('deep shot: fewer than 4 h2 sections in the open card'); if (!/RAG/.test(h.textContent)) throw new Error('deep shot: h2[3] is ' + JSON.stringify(h.textContent) + ', not the RAG section'); h.scrollIntoView({ block: 'start' }); }"
+                "wait": 400
+              },
+              {
+                "eval": "() => { var h = document.querySelectorAll('.group.expanded .markdown-body h2')[3]; if (!h) throw new Error('deep shot: fewer than 4 h2 sections in the open card'); if (!/RAG/.test(h.textContent)) throw new Error('deep shot: h2[3] is ' + JSON.stringify(h.textContent) + ', not the RAG section'); h.scrollIntoView({ block: 'start' }); if (window.innerWidth <= 768) window.scrollBy({ top: -48, left: 0, behavior: 'instant' }); }"
               }
             ],
-            "mask": ["aside[aria-label='Debug panel']"]
+            "mask": [
+              "aside[aria-label='Debug panel']"
+            ]
           }
         }
-      ]
+      ],
+      "transition": "cut"
     },
     {
       "id": "card-second-category",
       "kind": "screen",
       "chapter": "read",
-      "seconds": 7,
+      "seconds": 6,
       "caption": "Every card is built the same way. This one is MCP.",
       "narration": "The MCP catalog reads the same way. Every connector named, described, and linked.",
       "shots": [
         {
           "id": "card-mcp-servers-open",
-          "url": "spellbook.local",
+          "url": "spellbook-living-room-server-acme.ci.computer",
           "alt": "The MCP Servers and Connectors card expanded, showing the Registries and Catalogs table of linked MCP servers.",
-          "motion": "push-in",
+          "motion": "pull-back",
+          "focus": {
+            "landscape": {
+              "x": 0,
+              "y": 0.199,
+              "w": 0.538,
+              "h": 0.538
+            },
+            "portrait": {
+              "x": 0,
+              "y": 0.134,
+              "w": 0.738,
+              "h": 0.738
+            }
+          },
           "capture": {
             "path": "/",
             "waitFor": "[id^='card-']",
@@ -302,31 +459,58 @@
               {
                 "eval": "() => { var orig = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function (arg) { var o = (arg && typeof arg === 'object') ? Object.assign({}, arg, { behavior: 'instant' }) : { block: arg === false ? 'end' : 'start', behavior: 'instant' }; return orig.call(this, o); }; }"
               },
-              { "click": ".group:has(#card-mcp-servers) .card-front" },
-              { "waitFor": ".group.expanded #card-mcp-servers .markdown-body" },
+              {
+                "click": ".group:has(#card-mcp-servers) .card-front"
+              },
+              {
+                "waitFor": ".group.expanded #card-mcp-servers .markdown-body"
+              },
               {
                 "eval": "() => { document.head.insertAdjacentHTML('beforeend', '<style>#cards-container{pointer-events:none!important}</style>'); }"
               },
-              { "wait": 400 }
+              {
+                "wait": 400
+              }
             ],
-            "mask": ["aside[aria-label='Debug panel']"]
+            "mask": [
+              "aside[aria-label='Debug panel']"
+            ]
           }
         }
-      ]
+      ],
+      "transition": "cut"
     },
     {
       "id": "search-hits",
       "kind": "screen",
       "chapter": "search",
-      "seconds": 6.5,
+      "seconds": 7,
       "caption": "Type a term. Matching lines come back highlighted.",
       "narration": "Search runs locally over every card. Matching lines come back highlighted, in context.",
       "shots": [
         {
-          "id": "search-ollama",
-          "url": "spellbook.local",
-          "alt": "Searching for ollama: the shelf filters to matching cards, each showing a highlighted snippet.",
+          "id": "search-mcp-server",
+          "url": "spellbook-living-room-server-acme.ci.computer",
+          "alt": "Searching for mcp server: the shelf filters to matching cards, each showing a highlighted snippet.",
           "motion": "push-in",
+          "focus": {
+            "landscape": {
+              "x": 0.1,
+              "y": 0.015,
+              "w": 0.62,
+              "h": 0.62
+            }
+          },
+          "pointer": {
+            "landscape": {
+              "x": 0.26,
+              "y": 0.082
+            },
+            "portrait": {
+              "x": 0.45,
+              "y": 0.042
+            }
+          },
           "capture": {
             "path": "/",
             "waitFor": "[id^='card-']",
@@ -339,26 +523,36 @@
               {
                 "eval": "() => { document.head.insertAdjacentHTML('beforeend', '<style>#cards-container{pointer-events:none!important}</style>'); }"
               },
-              { "fill": ["input[placeholder='Search the Spellbook...']", "ollama"] },
-              { "waitFor": ".group.search-result .search-snippet-body mark" }
+              {
+                "fill": [
+                  "input[placeholder='Search the Spellbook...']",
+                  "mcp server"
+                ]
+              },
+              {
+                "waitFor": ".group.search-result .search-snippet-body mark"
+              }
             ],
-            "mask": ["aside[aria-label='Debug panel']"]
+            "mask": [
+              "aside[aria-label='Debug panel']"
+            ]
           }
         }
-      ]
+      ],
+      "transition": "cut"
     },
     {
       "id": "search-empty",
       "kind": "screen",
       "chapter": "search",
       "seconds": 5,
-      "caption": "No match? It says so, and suggests a broader term.",
-      "narration": "When nothing matches, it says so, and suggests a broader term.",
+      "caption": "No match? It says so — and offers all 797 anyway.",
+      "narration": "When nothing matches it says so, offers a spelling, and shows you all sixteen shelves.",
       "shots": [
         {
           "id": "search-no-results",
-          "url": "spellbook.local",
-          "alt": "A search with no matches, showing the No results panel in place of the card grid.",
+          "url": "spellbook-living-room-server-acme.ci.computer",
+          "alt": "A search with no matches: the panel names the missed query, offers a did-you-mean, and lists all 16 shelves with their tool counts.",
           "motion": "push-in",
           "capture": {
             "path": "/",
@@ -372,25 +566,54 @@
               {
                 "eval": "() => { document.head.insertAdjacentHTML('beforeend', '<style>#cards-container{pointer-events:none!important}</style>'); }"
               },
-              { "fill": ["input[placeholder='Search the Spellbook...']", "zzzzqqqq"] },
-              { "waitFor": "#cards-container .max-w-3xl" }
+              {
+                "fill": [
+                  "input[placeholder='Search the Spellbook...']",
+                  "sharepoint"
+                ]
+              },
+              {
+                "waitFor": "#cards-container .no-results-panel .no-results-shelf-count"
+              }
             ],
-            "mask": ["aside[aria-label='Debug panel']"]
+            "mask": [
+              "aside[aria-label='Debug panel']"
+            ]
+          },
+          "focus": {
+            "landscape": {
+              "x": 0.104,
+              "y": 0.16,
+              "w": 0.592,
+              "h": 0.592
+            },
+            "portrait": {
+              "x": 0.031,
+              "y": 0.08,
+              "w": 0.738,
+              "h": 0.738
+            }
           }
         }
-      ]
+      ],
+      "transition": "cut"
     },
     {
       "id": "recap",
       "kind": "feature",
-      "seconds": 6,
-      "title": "What Spellbook is",
+      "seconds": 7,
+      "transition": "cut",
+      "title": "What stays yours",
       "caption": "A static build. The whole catalog ships inside it.",
-      "narration": "It's a static build. The catalog ships inside it, so it works offline.",
+      "narration": "It's a static build. The catalog ships inside it, and nothing you type leaves the machine.",
       "items": [
         {
           "label": "Cards",
           "value": "16"
+        },
+        {
+          "label": "Tools",
+          "value": "797"
         },
         {
           "label": "Search",
@@ -401,10 +624,11 @@
           "value": "None"
         },
         {
-          "label": "Source",
-          "value": "Markdown"
+          "label": "Monthly fee",
+          "value": "$0"
         }
-      ]
+      ],
+      "reveal": "paced"
     },
     {
       "id": "close",
@@ -412,7 +636,39 @@
       "seconds": 5,
       "cta": "UnCloud your life.",
       "url": "ci.computer",
-      "narration": "Spellbook, from Companion Intelligence. UnCloud your life."
+      "narration": "Spellbook, from Companion Intelligence. UnCloud your life.",
+      "mark": "brand:logo.full"
+    }
+  ],
+  "master": [
+    "no-directory",
+    "where-people-quit",
+    "open",
+    "first-run",
+    "browse-shelf",
+    "shelf-breadth",
+    {
+      "ref": "open-card",
+      "caption": "Less digging. More doing.",
+      "narration": "Open a card and get the practical answer without digging through a long manual."
+    },
+    "card-open",
+    "card-depth",
+    "card-second-category",
+    {
+      "ref": "search-hits",
+      "caption": "Every card indexed in the browser. No query is sent.",
+      "narration": "Type a term and the shelves that carry it come back, with the matching lines marked."
+    },
+    "search-empty",
+    "recap",
+    {
+      "ref": "close",
+      "caption": "ci.computer",
+      "cta": "Open Companion Spellbook",
+      "tagline": "UnCloud your life.",
+      "url": "ci.computer/download",
+      "narration": "Open Spellbook at ci dot computer slash download. UnCloud your life."
     }
   ]
 }

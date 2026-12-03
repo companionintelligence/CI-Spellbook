@@ -3,6 +3,7 @@
   "version": "1.1.0",
   "description": "Companion Intelligence Spellbook - React Version",
   "private": true,
+  "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
   "dependencies": {
     "@sentry/react": "^10.69.0",
@@ -14,14 +15,19 @@
     "minisearch": "^7.2.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "tailwindcss": "^4.1.7"
+    "tailwindcss": "^4.1.7",
+    "@companionintelligence/tokens": "^1.2.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.58.1",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.0.3",
     "jsdom": "^30.0.1",
     "vite": "^5.4.19",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.10",
+    "@companionintelligence/config": "^1.2.0",
+    "@companionintelligence/assets": "^1.5.1"
   },
   "scripts": {
     "dev": "vite",
@@ -32,10 +38,18 @@
     "test": "playwright test",
     "test:unit": "vitest run",
     "test:unit:watch": "vitest",
+    "test:native": "node --test apps/native-config.test.mjs",
     "assert:no-sentry-without-dsn": "node scripts/assert-bundle-without-dsn.mjs",
+    "assert:site": "node scripts/assert-site.mjs",
+    "check:ga-build": "node scripts/check-ga-build.mjs",
+    "check:lockfiles": "node scripts/check-lockfiles.mjs",
+    "lint:content": "node dev-tools/lint-content.mjs",
+    "check:links": "node dev-tools/check-links.mjs",
     "test:ui": "playwright test --ui",
     "test:debug": "playwright test --debug",
-    "test:report": "playwright show-report"
+    "test:report": "playwright show-report",
+    "lint:canon": "ci-lint-canon . && node scripts/sync-brand.mjs --check",
+    "brand:sync": "node scripts/sync-brand.mjs"
   },
   "browserslist": {
     "production": [

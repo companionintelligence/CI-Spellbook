@@ -5,7 +5,13 @@
 Generates a **16:9 desktop cut** and a **9:16 mobile cut** of Spellbook's FTUE and major
 screens, from this repo's own UI. Both are produced from [`storyboard.json`](storyboard.json).
 
-## Quick start
+The video is **built locally, on demand, and never stored** — no GitHub Actions run, no
+artifact, no committed `.mp4`, no release asset. It is a build output: make one when you need
+it, then delete it. The **screenshots are not stored either** — every render re-shoots them
+from the live app. Only the narration is committed; see
+[What is committed](#what-is-committed).
+
+## Making one
 
 The video is built **on your own machine**. One command does the lot — starts the
 app, captures the UI, checks the composition, renders both cuts, and stops the
@@ -15,10 +21,10 @@ app again:
 ./video/make.sh
 ```
 
-Needs `node`, `ffmpeg` (`brew install ffmpeg`) and `gh` logged in (the video-kit
-package is private, so the install needs a token; `make.sh` takes it from
-`gh auth token` and never writes it to disk). Chromium is installed on first run
-and cached afterwards.
+Needs `node` and `ffmpeg` (`brew install ffmpeg`). No token and no registry
+login: `make.sh` runs video-kit straight out of the CI-Common checkout on disk
+(it walks up from this repo looking for `CI-Common/packages/video-kit`, or set
+`CI_WORKSPACE`). Chromium is installed on first run and cached afterwards.
 
 ```bash
 ./video/make.sh --no-render                 # capture + check only, much faster
@@ -30,17 +36,35 @@ Where things end up:
 | path | what | in git? |
 |---|---|---|
 | `out/*.mp4` | the rendered cuts | no — rebuild with `make.sh` |
-| `assets/shots/*.png` | captured screenshots | no — inputs to the render |
+| `build/` | generated compositions | no — rebuilt by every `check`/`render` |
+| `assets/shots/*.png` | captured screenshots | no — re-shoot with `./video/make.sh` |
 | `assets/audio/*.mp3` | narration | **yes** — expensive to regenerate |
 
-Nothing is uploaded and neither the video nor the screenshots are stored: both
-are build artifacts. A committed screenshot that nothing refreshes goes on
-looking current long after the UI has moved, which is worse than having none.
+Nothing is uploaded. A screenshot that nothing refreshes goes on looking current
+long after the UI has moved, and this repo can re-shoot every screen on demand,
+so the shots are treated as build inputs rather than stored ones. The capture is
+guarded instead of archived: `library-first-run` asserts the live card count in a
+`before` eval, and a stale stage fails that shot rather than quietly filming the
+wrong build. See hazard 9 in [`capture.config.mjs`](capture.config.mjs).
+
+**Because nothing is committed, a render without a capture pass is a silent
+failure**: video-kit substitutes a "capture pending" slate for every missing PNG
+and `ci-video check` still passes. `./video/make.sh` always captures first, which
+is why it is the documented entry point.
 
 ### Running the steps by hand
 
 `make.sh` is a thin wrapper. With the dev server already up you can drive the kit
 directly from `video/`:
+
+```bash
+node tools/make-videos.mjs spellbook --capture    # both cuts; --capture is REQUIRED here
+node tools/make-videos.mjs spellbook              # renders 11 "capture pending" slates — no shots are committed
+node tools/make-videos.mjs --list                 # every product, and how many screens each has
+```
+
+The runner lives in CI-Engineering and wraps the per-repo steps below, which
+still work if you would rather drive them directly from this repo:
 
 ```bash
 npm install
@@ -52,10 +76,22 @@ npm run check         # HyperFrames gate: lint, runtime, layout, motion, contras
 npm run render        # -> out/ci-spellbook-landscape.mp4 and out/ci-spellbook-portrait.mp4
 ```
 
+The runner resolves `ci-video` straight from the CI-Common checkout on disk, so there is no npm
+registry, no token, and no authentication to arrange. Renders land in
+`~/Movies/CI-Product-Videos/spellbook/`, outside every repo. `ffmpeg` and `ffprobe` must be on
+`PATH` (`brew install ffmpeg`), and Node 22+.
+
+It reads `video/` out of `origin/main` with `git archive` rather than your working tree, so
+storyboard or screenshot edits have to be **pushed** before a render picks them up.
+
+Full usage: `tools/README.md` in CI-Engineering.
+
 ## The stage
 
-Spellbook's stage is its own Vite dev server — no backend, no login, nothing to seed.
-From the **repo root**, in a second terminal:
+Spellbook's stage is its own Vite dev server — no backend, no login, nothing to seed. The
+runner starts it for you on `--capture` (`npm ci && npm run dev`, health-checked at
+`http://localhost:5500/`). To drive the capture by hand instead, boot it from the **repo root**
+in a second terminal:
 
 ```bash
 npm ci
@@ -76,8 +112,10 @@ Everything editorial lives in [`storyboard.json`](storyboard.json) — scene ord
 captions, narration, and which screens appear. The **capture spec for each shot lives in the same
 file**, so the script and the screenshots cannot drift apart.
 
-Adding a beat is: add a scene, add its shot's `capture` block, `npm run capture -- --only <id>`,
-then `npm run build && npm run render`.
+Adding a beat is: add a scene, add its shot's `capture` block, re-capture that shot, then
+re-render. The `ci-video` steps the runner drives are also exposed as npm scripts here
+(`capture`, `build`, `check`, `render`, `narrate`) for working on one stage at a time — for
+example `npm run capture -- --only <id>`.
 
 ## Media
 
@@ -86,10 +124,29 @@ picked up automatically from `assets/audio/<sceneId>.mp3`; regenerate it from th
 `narration` fields with `npm run narrate`.
 
 ## What is committed
+<a id="what-is-committed"></a>
 
-`assets/shots/*.png` and `assets/audio/*.mp3` **are** committed — they are the record of what the
-product looked like, and captures are byte-stable, so a diff in them means the UI genuinely
-changed. `out/` is not committed.
+`assets/audio/*.mp3` **is** committed — narration costs an edge-tts round trip per scene and
+changes only when a `narration` line does.
+
+`assets/shots/*.png` is **not** (`.gitignore`, set by #37). This repo has a verified
+`./video/make.sh` that boots the app and re-shoots every screen, so the shots are reproducible
+on demand — and a committed screenshot that nothing refreshes goes on looking current long
+after the UI has moved. `out/` and `build/` are not committed either, and neither is the
+finished video.
 
 See [CI-Engineering `projects/product-video-pipeline/`](https://github.com/companionintelligence/CI-Engineering/tree/main/projects/product-video-pipeline)
 for the full contract.
+
+## Why Playwright is pinned exactly
+
+`video/package.json` pins `playwright` to an exact version, not a range.
+
+Captures are byte-stable — that is what makes committing the shots worthwhile, because a UI change
+then lands as a reviewable image diff instead of noise. But that property only holds **within one
+Chromium build**. A `^1.58.0` range resolved to 1.62.1 on one machine and rewrote every committed
+shot in a repo by 0.07–0.47% of pixels: pure text antialiasing, no layout change, and completely
+indistinguishable from a real UI change in review.
+
+So the range is gone. Re-pin deliberately when you want the newer browser, and re-capture the whole
+shot set in the same commit.

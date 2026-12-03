@@ -1,6 +1,7 @@
 {
   "name": "ci-spellbook-video",
   "private": true,
+  "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
   "scripts": {
     "make": "./make.sh",
@@ -15,6 +16,6 @@
   },
   "devDependencies": {
     "@companionintelligence/video-kit": "^0.1.0",
-    "playwright": "^1.58.0"
+    "playwright": "1.62.1"
   }
 }
