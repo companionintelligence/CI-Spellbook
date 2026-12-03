@@ -59,6 +59,15 @@
 | [QtScrcpy](https://github.com/barry-ran/QtScrcpy) | Qt app that shows and controls an Android screen in real time, via scrcpy. | Cross-platform | Apache-2.0; ~33k stars. |
 | [ShaderGlass](https://github.com/mausimus/ShaderGlass) | Overlay that runs GPU shaders over the Windows desktop and games. | Windows | GPL-3.0; ~4.4k stars; last pushed Nov 2026. |
 
+## XR & Headset Tools
+
+| Tool | Description | Platforms | Notes |
+| --- | --- | --- | --- |
+| [AR.js](https://github.com/AR-js-org/AR.js) | Web augmented reality with image tracking, location-based AR and marker tracking. | Web | MIT; ~6k stars; last pushed June 2026. |
+| [ALVR](https://github.com/alvr-org/ALVR) | Streams VR games from a PC to a standalone headset over Wi-Fi. | Windows, Linux, Android | MIT; ~8k stars; needs SteamVR on the PC; last pushed Dec 2026. |
+| [Breezy Desktop](https://github.com/wheaney/breezy-desktop) | XR productivity and gaming applications for Linux. | Linux | GPL-3.0; ~800 stars; last pushed Nov 2026. |
+| [DesktopPlus](https://github.com/elvissteinjr/DesktopPlus) | Mirrors desktops and windows into VR as OpenVR overlays. | Windows | GPL-3.0; ~590 stars; last pushed Nov 2026. |
+
 ## Tutorials & Learning
 
 | Tool | Description | Platforms | Notes |
