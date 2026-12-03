@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  filterBreadcrumb,
   scrubBrowserEvent,
   scrubString,
   scrubUrl,
@@ -397,6 +398,86 @@ describe('scrubValue — the fleet key contract', () => {
   });
 });
 
+describe('what an error event may not carry', () => {
+  it.each(['console', 'ui.click', 'ui.input', 'ui.long-press'])('records no %s breadcrumb', (category) => {
+    expect(filterBreadcrumb({ category, message: 'button[title="Ann"]' })).toBeNull();
+  });
+
+  it.each(['fetch', 'xhr', 'navigation', 'sentry.event', undefined])('records a %s breadcrumb', (category) => {
+    expect(filterBreadcrumb({ category })).toEqual({ category });
+  });
+
+  it('scrubs what it records', () => {
+    const crumb = filterBreadcrumb({ category: 'fetch', data: { url: '/a?q=private' } });
+
+    expect(crumb.data.url).toBe('/a');
+  });
+
+  it('drops a breadcrumb it cannot scrub', () => {
+    const data = {
+      get url() {
+        throw new Error('unreadable');
+      },
+    };
+
+    expect(filterBreadcrumb({ category: 'fetch', data })).toBeNull();
+  });
+
+  it("drops the SDK's copies of thrown objects and listener arguments, and keeps the rest of extra", () => {
+    const scrubbed = scrubBrowserEvent({
+      message: 'boom',
+      extra: {
+        __serialized__: { answer: 'private' },
+        arguments: [{ target: 'button[title="Ann"]' }],
+        markdownPath: '/markdown/a.md',
+      },
+    });
+
+    expect(scrubbed.extra).toEqual({ markdownPath: '/markdown/a.md' });
+  });
+
+  it.each([
+    ['a relative address', 'GET /api/search?q=oncology%20biopsy failed', 'GET /api/search failed'],
+    ['an absolute one with a hash', 'at https://box.example/notes#private', 'at https://box.example/notes'],
+    ['an address in brackets', 'failed (/shelf?search=private)', 'failed (/shelf'],
+    ['no address at all', 'C# and #tags, why? because?', 'C# and #tags, why? because?'],
+  ])('cuts the query string from %s in a string', (_name, input, expected) => {
+    expect(scrubString(input)).toBe(expected);
+  });
+
+  // The SDK takes the page's address as the file for a script written into it.
+  it('cuts the query string from a stack frame that names the page', () => {
+    const scrubbed = scrubBrowserEvent({
+      exception: {
+        values: [
+          {
+            value: 'boom',
+            stacktrace: {
+              frames: [
+                {
+                  filename: 'https://spellbook.localhost/?q=private#note',
+                  abs_path: 'https://spellbook.localhost/?q=private#note',
+                },
+              ],
+            },
+          },
+        ],
+      },
+    });
+    const frame = scrubbed.exception.values[0].stacktrace.frames[0];
+
+    expect(frame.filename).toBe('https://spellbook.localhost/');
+    expect(frame.abs_path).toBe('https://spellbook.localhost/');
+  });
+
+  it('cuts a long unbroken run of text without backtracking', () => {
+    const started = Date.now();
+
+    scrubString(`/${'a'.repeat(200_000)}`);
+    expect(Date.now() - started).toBeLessThan(1_000);
+  });
+});
+
 describe('initTelemetry — the runtime gate', () => {
   /**
    * The module reads its DSN at import time (deliberately: that is what makes
@@ -452,18 +533,44 @@ describe('initTelemetry — the runtime gate', () => {
     expect(Sentry.getClient()).toBeDefined();
   });
 
-  it('configures the client with tracing, replay, metrics and a scrubber', async () => {
-    const { Sentry } = await load({ dsn: FAKE_DSN, consent: { enabled: true } });
-    const options = Sentry.getClient().getOptions();
+  // tests/telemetry-egress.spec.js shows what reaches the ingest host from a real
+  // browser; these hold the settings in the suite that runs without one.
+  it('starts the SDK for error events only, whatever the build asks for', async () => {
+    vi.stubEnv('VITE_SENTRY_TRACES_SAMPLE_RATE', '1');
+    vi.stubEnv('VITE_SENTRY_REPLAYS_SESSION_SAMPLE_RATE', '1');
+    vi.stubEnv('VITE_SENTRY_REPLAYS_ON_ERROR_SAMPLE_RATE', '1');
+    vi.stubEnv('VITE_SENTRY_ENABLE_LOGS', 'true');
+    vi.stubEnv('VITE_SENTRY_ENABLE_METRICS', 'true');
 
+    const { telemetry, Sentry } = await load({ dsn: FAKE_DSN, consent: { enabled: true } });
+    // The replay sample rates are not part of the core options type.
+    const options = /** @type {Record<string, any>} */ (Sentry.getClient().getOptions());
+    const names = options.integrations.map((integration) => integration.name);
+
+    expect(names).not.toContain('BrowserTracing');
+    expect(names).not.toContain('Replay');
+    expect(names).not.toContain('BrowserProfiling');
+    expect(options.tracesSampleRate).toBe(0);
+    expect(options.replaysSessionSampleRate).toBeUndefined();
+    expect(options.replaysOnErrorSampleRate).toBeUndefined();
+    expect(options.enableLogs).toBe(false);
+    expect(options.enableMetrics).toBe(false);
+    expect(options.beforeSendLog({ level: 'info', message: 'x' })).toBeNull();
+    expect(options.beforeSendMetric({ type: 'counter', name: 'x', value: 1 })).toBeNull();
     expect(options.sendDefaultPii).toBe(false);
-    expect(options.tracesSampleRate).toBe(0.1);
-    expect(options.beforeSend).toBeTypeOf('function');
-    expect(options.beforeBreadcrumb).toBeTypeOf('function');
-    expect(options.integrations.map((integration) => integration.name)).toContain('Replay');
-    expect(options.integrations.map((integration) => integration.name)).not.toContain(
-      'BrowserProfiling',
-    );
+    expect(options.beforeSend).toBe(telemetry.scrubBrowserEvent);
+    expect(options.beforeBreadcrumb).toBe(telemetry.filterBreadcrumb);
+  });
+
+  it('sends no logs or metrics, even when code writes them', async () => {
+    const { Sentry } = await load({ dsn: FAKE_DSN, consent: { enabled: true } });
+    const send = vi.spyOn(Sentry.getClient(), 'sendEnvelope');
+
+    Sentry.logger.info('searched for something private');
+    Sentry.metrics.count('private.searches', 1);
+    await Sentry.flush(2000);
+
+    expect(send).not.toHaveBeenCalled();
   });
 
   it('does not initialise when the container opted out', async () => {
