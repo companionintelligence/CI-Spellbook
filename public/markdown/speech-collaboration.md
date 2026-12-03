@@ -28,6 +28,7 @@
 | [Piper (piper1-gpl)](https://github.com/OHF-Voice/piper1-gpl) | Fast, fully local neural text-to-speech engine. | Cross-platform, Self-hosted | Maintained successor to the archived rhasspy/piper; GPL-licensed, so check fit before embedding. |
 | [Gradium](https://gradium.ai/) | Hosted speech-to-text and text-to-speech API. | Hosted API | Used by the awesome-ai-apps pitch-coach voice agent; check data terms before sending audio. |
 | [Sarvam AI](https://www.sarvam.ai/) | Hosted speech and language APIs with strong coverage of Indian languages. | Hosted API | Useful for multilingual companions; used in an awesome-ai-apps Pipecat voice agent. |
+| [VoxCPM](https://github.com/OpenBMB/VoxCPM) | Tokenizer-free multilingual text-to-speech model. | Open weights | Apache-2.0 code; ~43k stars; check the model card for weight terms. |
 
 ## Voice Pipelines & Real-time Agents
 

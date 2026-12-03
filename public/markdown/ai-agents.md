@@ -26,6 +26,7 @@
 | [UI-TARS](https://github.com/bytedance/UI-TARS-desktop) | Multimodal agent stack for UI understanding and agent infrastructure. | Cross-platform | Good for computer-use and UI-driven automation. |
 | [WrenAI](https://github.com/Canner/WrenAI) | Natural-language analytics and BI assistant for databases. | Web, Self-hosted | Strong when analytics is the user-facing agent. |
 | [MetaClaw](https://github.com/aiming-lab/MetaClaw) | Agent that learns and adapts from ongoing conversations. | Cross-platform | MIT; ~3.5k stars; last push June 2026. |
+| [Botpress](https://github.com/botpress/botpress) | Open-source hub for building and deploying LLM agents. | Web, Self-hosted | MIT; ~15k stars; actively maintained. |
 
 ## Agent Frameworks & Orchestration
 
@@ -79,6 +80,7 @@
 | [Verba](https://github.com/weaviate/Verba) | Weaviate-powered retrieval chatbot framework. | Self-hosted | Archived by its owner (read-only). Good for teams already using Weaviate. |
 | [OpenResearch](https://github.com/alphaXiv/OpenResearch) | Runs coding agents as research agents for reading papers and running experiments. | CLI | MIT; ~7.7k stars; from the alphaXiv team. |
 | [LEANN](https://github.com/StarTrail-org/LEANN) | Local RAG over your own files with a compact index. | Cross-platform | MIT; ~14k stars; README cites an MLsys 2026 best paper. |
+| [AutoResearch](https://github.com/EvoMap/AutoResearch) | Research agents that take an ML idea through experiments to paper-ready evidence. | Cross-platform | Apache-2.0; ~3k stars; last pushed Sept 2026, so check activity first. |
 
 ## Agent Memory & Context
 

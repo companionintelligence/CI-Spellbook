@@ -80,6 +80,7 @@
 | [FastMCP](https://github.com/PrefectHQ/fastmcp) | High-level Python framework for building MCP servers and clients with minimal boilerplate. | Cross-platform | The dominant Python MCP framework; wraps and extends the official SDK. |
 | [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk) | Official low-level Python SDK for building MCP servers and clients. | Cross-platform | Use when you need full protocol control; FastMCP wraps this for everyday use. |
 | [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk) | Official TypeScript SDK for MCP servers and clients; published as @modelcontextprotocol/sdk. | Cross-platform | Ideal when your stack is Node/TypeScript; well-maintained by the core MCP team. |
+| [mcpc](https://github.com/apify/mcpc) | Command-line MCP client for calling tools and reading resources on MCP servers. | CLI | Apache-2.0; ~1.1k stars; handy for testing a server without a host app. |
 
 ## Tutorials & Learning
 

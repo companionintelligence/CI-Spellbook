@@ -10,6 +10,7 @@
 | [NVIDIA Jetson Orin Nano Super](https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/) | Edge AI compute module delivering up to 67 TOPS. | Hardware | $249 dev kit; JetPack 7.2 targets Q2 2026. |
 | [NVIDIA Jetson Thor](https://developer.nvidia.com/embedded/jetson-modules) | High-end robotics module with up to 2070 FP4 TFLOPS AI compute. | Hardware | Targets full humanoid and autonomous vehicle workloads. |
 | [Raspberry Pi 5](https://www.raspberrypi.com/products/raspberry-pi-5/) | Quad-core Cortex-A76 SBC with PCIe, RTC, and dual 4K display. | Hardware | Available 2–16 GB; PCIe slot enables NVMe expansion. |
+| [Crankshaft](https://github.com/opencardev/crankshaft) | Turnkey Linux image that turns a Raspberry Pi into an in-car infotainment unit. | Hardware, Linux | GPL-3.0; ~2.7k stars; last pushed Nov 2026. |
 
 ## Maker & Embedded Foundations
 

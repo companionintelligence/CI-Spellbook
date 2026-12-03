@@ -93,6 +93,9 @@
 | [Repowise](https://github.com/repowise-dev/repowise) | Codebase intelligence for AI and humans: health scores, generated docs and git analytics. | Cross-platform | AGPL-3.0; ~8k stars. |
 | [Gradio](https://github.com/gradio-app/gradio) | Python library for building and sharing ML and LLM demo apps in a few lines of code. | Cross-platform, Web | Quickest route from a model to a shareable web demo. |
 | [Streamlit](https://github.com/streamlit/streamlit) | Python framework for building data and chat apps with a script-style API. | Cross-platform, Web | Popular for internal dashboards and AI prototypes. |
+| [AssemblyScript](https://github.com/AssemblyScript/assemblyscript) | TypeScript-like language and compiler for WebAssembly. | Cross-platform, CLI | Apache-2.0; ~18k stars; actively maintained. |
+| [WABT](https://github.com/WebAssembly/wabt) | WebAssembly Binary Toolkit: convert, inspect and disassemble .wasm files. | Cross-platform, CLI | Apache-2.0; ~8k stars; official WebAssembly project. |
+| [SimUtil](https://github.com/dungngminh/simutil) | Utilities for Android emulators, iOS simulators and real devices. | CLI | MIT; ~1.2k stars; has a desktop app as well as a CLI. |
 
 ## Package Managers & Terminal Workflow
 
