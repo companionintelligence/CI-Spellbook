@@ -41,6 +41,7 @@
 | [Node-RED](https://github.com/node-red/node-red) | Flow-based programming for event-driven apps. | Self-hosted | Excellent for IoT and automation glue. |
 | [Script Kit](https://github.com/johnlindquist/kit) | Local automation toolkit for scripts and workflows. | Cross-platform | Great for personal automation surfaces. |
 | [Semaphore](https://github.com/semaphoreui/semaphore) | UI and API for Ansible, Terraform, and scripting workflows. | Cross-platform | Good for lightweight ops teams. |
+| [FlexGet](https://github.com/Flexget/Flexget) | Automates finding and downloading media from RSS feeds and sites. | Cross-platform, CLI | MIT; ~2k stars; runs as a scheduled job or a daemon. |
 
 ## Smart Home & Energy
 

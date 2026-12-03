@@ -75,6 +75,7 @@
 | [AudioMass](https://github.com/pkalogiros/AudioMass) | Free web-based audio and waveform editor. | Web | ~3k stars; GitHub did not detect a license. |
 | [rescript](https://github.com/wassgha/rescript) | Browser-based video and audio editor that edits by changing the transcript. | Web | ~1k stars; GitHub did not detect a license. |
 | [Concat](https://github.com/jub0t/Concat) | Local-first, open-source video editor positioned as a CapCut replacement. | Cross-platform | AGPL-3.0; ~13k stars. |
+| [FreeMoCap](https://github.com/freemocap/freemocap) | Free, open-source markerless motion capture from standard webcams. | Cross-platform | AGPL-3.0; ~11k stars; actively maintained. |
 
 ## Image Processing & Cleanup
 

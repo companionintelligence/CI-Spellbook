@@ -11,6 +11,7 @@
 | [GDevelop](https://github.com/4ian/GDevelop) | Accessible cross-platform game engine for 2D and 3D games. | Cross-platform | Good for fast prototyping and education. |
 | [Godot](https://github.com/godotengine/godot) | Open source 2D and 3D game engine; stable at v4.6+ in 2026. | Cross-platform | Default recommendation for most open-source game projects. |
 | [s&box](https://github.com/Facepunch/sbox-public) | Modern Source 2-based game creation environment. | Cross-platform | Worth watching for moddable multiplayer projects. |
+| [Orillusion](https://github.com/Orillusion/orillusion) | Web3D rendering engine for real-time 3D in the browser. | Web | MIT; ~5k stars; last pushed Nov 2026. |
 
 ## Launchers, Libraries & Emulation
 
@@ -25,6 +26,8 @@
 | [RPCS3](https://github.com/RPCS3/rpcs3) | PS3 emulator with a large compatibility list and active development. | Cross-platform | Best open PS3 emulation available. |
 | [windows95](https://github.com/felixrieseberg/windows95) | Windows 95 running inside a desktop app on macOS, Linux and Windows. | Cross-platform | ~24k stars; emulation-based. |
 | [OpenNOW](https://github.com/OpenCloudGaming/OpenNOW) | Third-party GeForce NOW client for streaming games. | Cross-platform | MIT; ~3.5k stars. |
+| [Bottles](https://github.com/bottlesdevs/Bottles) | Runs Windows software and games on Linux using managed Wine prefixes. | Linux | GPL-3.0; ~9k stars; Wine-based, so check each app's compatibility. |
+| [DLSS Swapper](https://github.com/beeradmoore/dlss-swapper) | Swaps NVIDIA DLSS runtime DLLs in installed games without reinstalling them. | Windows | GPL-3.0; ~8k stars; changes game files, so back them up first. |
 
 ## Open Games Worth Tracking
 
@@ -52,6 +55,9 @@
 | [SillyTavern](https://github.com/SillyTavern/SillyTavern) | Feature-rich LLM frontend for roleplay, character cards, and lorebooks. | Self-hosted | 25k+ stars; connects to virtually every AI backend. |
 | [SnekStudio](https://github.com/ExpiredPopsicle/SnekStudio) | Free open-source VTuber application built with Godot. | Cross-platform | Good option for Linux VTubers without proprietary deps. |
 | [AI Avatar System](https://github.com/PunithVT/ai-avatar-system) | AI avatar platform: clone a voice and talk with a generated digital human. | Cross-platform | MIT; ~560 stars; last push Sept 2026. |
+| [CyberVerse](https://github.com/Lynpoint/CyberVerse) | Self-hosted, real-time digital human platform for conversational avatar agents. | Self-hosted | GPL-3.0; ~2k stars; last pushed Nov 2026. |
+| [AIAvatarKit](https://github.com/uezo/aiavatarkit) | Toolkit for building AI-based conversational avatars. | Cross-platform | Apache-2.0; ~700 stars; actively maintained. |
+| [TalkingHead](https://github.com/met4citizen/TalkingHead) | JavaScript class for real-time, lip-synced 3D talking heads in the browser. | Web | MIT; ~1.7k stars; last pushed Nov 2026. |
 
 ## Social & Media Platforms
 
