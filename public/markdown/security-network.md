@@ -52,6 +52,7 @@
 | [ClamAV](https://github.com/Cisco-Talos/clamav) | Open-source antivirus engine. | Cross-platform, Self-hosted | Good baseline scanning component. |
 | [LuLu](https://github.com/objective-see/LuLu) | Free outbound firewall for macOS. | macOS | Excellent endpoint firewall on Apple devices. |
 | [SafeLine](https://github.com/chaitin/SafeLine) | Self-hosted WAF and reverse proxy. | Self-hosted | Good if you want app protection at the edge. |
+| [Ghidra](https://github.com/NationalSecurityAgency/ghidra) | Software reverse engineering framework with a built-in decompiler. | Cross-platform | Apache-2.0; ~102k stars; released by the NSA. |
 
 ## Reverse Proxies & Tunnels
 
@@ -77,6 +78,7 @@
 | [Tailscale](https://github.com/tailscale/tailscale) | Mesh VPN built on WireGuard with cloud coordination. | Cross-platform, Mobile | Easiest user-facing secure access; best relay network. |
 | [WireGuard Easy](https://github.com/wg-easy/wg-easy) | Simplified WireGuard VPN with admin UI. | Self-hosted | Great for quick self-hosted VPN rollout. |
 | [ZeroTier](https://github.com/zerotier/ZeroTierOne) | Overlay network that behaves like a smart Ethernet switch. | Cross-platform, Mobile | Good for flexible cross-network connectivity. |
+| [TigerVNC](https://github.com/TigerVNC/tigervnc) | High-performance, multi-platform VNC client and server. | Cross-platform | GPL-2.0; ~7.8k stars; plain VNC is unencrypted, so use TLS or SSH/VPN. |
 
 ## Network Visibility & Diagnostics
 

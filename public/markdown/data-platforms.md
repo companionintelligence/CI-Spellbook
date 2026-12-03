@@ -38,6 +38,7 @@
 | [Tile38](https://github.com/tidwall/tile38) | Real-time geospatial database with geofencing and spatial queries. | Cross-platform | MIT; ~9.7k stars. |
 | [Couchbase](https://www.couchbase.com/) | Distributed NoSQL database with SQL++ queries, full-text and vector search, and edge sync. | Cross-platform, Self-hosted, Hosted API | Several awesome-ai-apps examples use it, including an MCP server. |
 | [MongoDB](https://github.com/mongodb/mongo) | Document database with a flexible JSON-style data model, widely used for application backends. | Cross-platform, Self-hosted | Managed option through MongoDB Atlas. |
+| [DBeaver](https://github.com/dbeaver/dbeaver) | Free universal database tool and SQL client. | Cross-platform | Apache-2.0 Community edition; ~52k stars; paid Ultimate tier exists. |
 
 ## Local-First Sync & CRDT Engines
 

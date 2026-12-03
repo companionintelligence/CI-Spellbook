@@ -15,6 +15,7 @@
 | [Leader Key](https://github.com/mikker/LeaderKey) | Fast launcher and command surface. | macOS | Good alternative to heavier launchers. |
 | [Raycast](https://www.raycast.com/) | Command launcher and productivity shell. | macOS | Strong everyday command surface. |
 | [Ulauncher](https://github.com/Ulauncher/Ulauncher) | Linux app launcher with extension support. | Linux | Good daily launcher for Linux desktops. |
+| [CompactGUI](https://github.com/IridiumIO/CompactGUI) | Shrinks installed games and programs with NTFS compression to save disk space. | Windows | GPL-3.0; ~9.5k stars; compression costs some CPU on read. |
 
 ## Window Management & Compositors
 
@@ -39,6 +40,7 @@
 | [Kitty](https://github.com/kovidgoyal/kitty) | GPU-accelerated terminal with tabs, splits, and a remote-control protocol. | Cross-platform | Strong power-user choice; scriptable via kitten API. |
 | [WezTerm](https://github.com/wezterm/wezterm) | GPU-accelerated terminal and multiplexer configurable with Lua. | Cross-platform | Good cross-platform pick with built-in mux. |
 | [Tabby](https://github.com/Eugeny/tabby) | Modern terminal app for Windows, macOS and Linux. | Cross-platform | MIT; ~75k stars. |
+| [ConEmu](https://github.com/ConEmu/ConEmu) | Tabbed, splittable terminal host for Windows command-line shells. | Windows | BSD-3-Clause; ~9.3k stars; hosts most Windows shells. |
 
 ## Monitoring, Input & Quality-of-Life Tools
 
@@ -55,6 +57,7 @@
 | [Stats](https://github.com/exelban/stats) | Menu bar system monitor. | macOS | Great lightweight monitoring. |
 | [LACT](https://github.com/ilya-zlobintsev/LACT) | Configures and monitors GPUs on Linux, including clocks and fan curves. | Linux | MIT; ~5.8k stars. |
 | [QtScrcpy](https://github.com/barry-ran/QtScrcpy) | Qt app that shows and controls an Android screen in real time, via scrcpy. | Cross-platform | Apache-2.0; ~33k stars. |
+| [ShaderGlass](https://github.com/mausimus/ShaderGlass) | Overlay that runs GPU shaders over the Windows desktop and games. | Windows | GPL-3.0; ~4.4k stars; last pushed Nov 2026. |
 
 ## Tutorials & Learning
 
