@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -18,6 +18,26 @@ function gate(mode, secrets, names = ['FIRST_SECRET', 'SECOND_SECRET']) {
 
 /** Names as a platform with a shared identifier and an upload step passes them. */
 const split = ['OWN_SECRET', '--shared', 'SHARED_ID', '--upload', 'UPLOAD_ONE', 'UPLOAD_TWO'];
+
+test('the outputs are appended to GITHUB_OUTPUT, and printed only where that is not set', { skip }, async () => {
+  // gate() gives the script a socket as stdout, which on Linux cannot be opened again by path.
+  const printed = gate('dry-run', {});
+  assert.equal(printed.status, 0, printed.stderr);
+  assert.equal(printed.stderr, '');
+  assert.ok(printed.stdout.endsWith('\nready=false\nupload=false\n'), printed.stdout);
+
+  const dir = await mkdtemp(path.join(tmpdir(), 'signing-gate-'));
+  try {
+    const output = path.join(dir, 'output');
+    await writeFile(output, 'earlier=1\n');
+    const run = gate('sign', { FIRST_SECRET: 'value-one', SECOND_SECRET: 'value-two', GITHUB_OUTPUT: output });
+    assert.equal(run.status, 0, run.stderr);
+    assert.equal(await readFile(output, 'utf8'), 'earlier=1\nready=true\nupload=false\n');
+    assert.doesNotMatch(run.stdout, /ready=|upload=/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
 
 test('a dry run never signs, even with every secret present', { skip }, () => {
   const run = gate('dry-run', { FIRST_SECRET: 'value-one', SECOND_SECRET: 'value-two' });

@@ -8,8 +8,8 @@
 # signing needs them, but on their own they do not mean this platform is configured. --upload names
 # the secrets that only an upload needs; they are looked at in upload mode only.
 #
-# Writes ready=true|false (sign) and upload=true|false (upload) to $GITHUB_OUTPUT, and says why in
-# the run summary:
+# Writes ready=true|false (sign) and upload=true|false (upload) to $GITHUB_OUTPUT, or to stdout where
+# that is not set, and says why in the run summary:
 #   - dry run, or none of the platform's own and upload secrets set: neither; the job builds
 #     unsigned;
 #   - upload mode with the signing secrets but none of the upload secrets: the job signs, keeps the
@@ -76,4 +76,7 @@ else
   fi
 fi
 
-printf 'ready=%s\nupload=%s\n' "$ready" "$upload" >> "${GITHUB_OUTPUT:-/dev/stdout}"
+outputs() { printf 'ready=%s\nupload=%s\n' "$ready" "$upload"; }
+# Outside Actions, print to the stdout we were given. Never reopen it as /dev/stdout: Linux cannot
+# open a socket that way, and a socket is what Node gives a child process.
+if [ -n "${GITHUB_OUTPUT:-}" ]; then outputs >> "$GITHUB_OUTPUT"; else outputs; fi
