@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+	The app's own privacy manifest. It describes the shell as the release workflow builds it: no
+	VITE_SENTRY_DSN and no GA_MEASUREMENT_ID, so no error reporting and no analytics, and neither the
+	Swift sources nor the @capacitor plugins linked into the app call a required-reason API.
+	Capacitor and Cordova ship their own manifests. Add either variable, or a plugin that collects
+	data or calls such an API, only together with a change here and to the App Store privacy answers.
+-->
+<plist version="1.0">
+<dict>
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array/>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array/>
+</dict>
+</plist>
