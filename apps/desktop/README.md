@@ -13,7 +13,7 @@ npm run build               # generates the icons and builds installers for this
 npm run test:native
 ```
 
-The icons are generated from [`../assets/icon-only.png`](../assets/README.md), a
+The icons are generated from [`../assets/icon-only.png`](../assets/icon-only.png), a
 placeholder (the company mark on navy), not Spellbook artwork.
 
 ## Release builds
