@@ -1,5 +1,13 @@
 apply plugin: 'com.android.application'
 
+// Play needs a larger versionCode for every upload, so .github/workflows/mobile-release.yml passes
+// one in; local and debug builds keep the values below.
+def releaseVersionCode = System.getenv('ANDROID_VERSION_CODE')
+def releaseVersionName = System.getenv('ANDROID_VERSION_NAME')
+// The Play upload key comes only from the environment (the release workflow writes it from a secret
+// to a temporary file). Without it, release builds are unsigned.
+def uploadKeystore = System.getenv('ANDROID_KEYSTORE_PATH')
+
 android {
     namespace = "com.companionintelligence.spellbook"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,8 +15,8 @@ android {
         applicationId "com.companionintelligence.spellbook"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode = releaseVersionCode ? releaseVersionCode.toInteger() : 1
+        versionName = releaseVersionName ?: "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +24,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (uploadKeystore) {
+            upload {
+                storeFile file(uploadKeystore)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (uploadKeystore) {
+                signingConfig = signingConfigs.upload
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
