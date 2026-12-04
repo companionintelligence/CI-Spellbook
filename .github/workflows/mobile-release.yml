@@ -16,14 +16,18 @@ name: Mobile Release
 # Nothing here submits for App Store review or releases to Google Play production.
 #
 # Secrets, as repository secrets or in the "production" environment (sign and upload run there):
-#   iOS      APPLE_TEAM_ID, IOS_DIST_CERT_P12_BASE64, IOS_DIST_CERT_PASSWORD,
-#            IOS_PROVISIONING_PROFILE_BASE64 (an App Store profile for
+#   iOS      APPLE_TEAM_ID (the macOS desktop build uses it too), IOS_DIST_CERT_P12_BASE64,
+#            IOS_DIST_CERT_PASSWORD, IOS_PROVISIONING_PROFILE_BASE64 (an App Store profile for
 #            com.companionintelligence.spellbook); upload also needs APPSTORE_KEY_ID,
 #            APPSTORE_ISSUER_ID and APPSTORE_PRIVATE_KEY (the text of the .p8)
 #   Android  ANDROID_KEYSTORE_BASE64 (the Play upload key), ANDROID_KEYSTORE_PASSWORD,
 #            ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD; upload also needs PLAY_SERVICE_ACCOUNT_JSON
-# A platform with none of its secrets still builds, uploads the artifact marked UNSIGNED and says
-# why in the run summary. A platform with only some of them fails and names the missing ones.
+# A platform with none of its secrets (APPLE_TEAM_ID alone does not count) still builds, uploads the
+# artifact marked UNSIGNED and says why in the run summary. In upload mode, a platform with its
+# signing secrets but none of its upload secrets signs, keeps the signed artifact on the run and says
+# why it did not upload. A partly configured platform fails and names the missing secrets: some
+# signing secrets without the rest, upload secrets without the signing ones, or only some of the
+# upload secrets.
 #
 # VITE_SENTRY_DSN and GA_MEASUREMENT_ID are deliberately unset, so store builds carry no error
 # reporting and no analytics, which is what apps/ios/ios/App/App/PrivacyInfo.xcprivacy declares.
@@ -132,10 +136,12 @@ jobs:
           APPSTORE_KEY_ID: ${{ inputs.mode == 'upload' && secrets.APPSTORE_KEY_ID || '' }}
           APPSTORE_ISSUER_ID: ${{ inputs.mode == 'upload' && secrets.APPSTORE_ISSUER_ID || '' }}
           APPSTORE_PRIVATE_KEY: ${{ inputs.mode == 'upload' && secrets.APPSTORE_PRIVATE_KEY || '' }}
-        run: |
-          names=(APPLE_TEAM_ID IOS_DIST_CERT_P12_BASE64 IOS_DIST_CERT_PASSWORD IOS_PROVISIONING_PROFILE_BASE64)
-          if [ "$MODE" = upload ]; then names+=(APPSTORE_KEY_ID APPSTORE_ISSUER_ID APPSTORE_PRIVATE_KEY); fi
-          bash scripts/ci/signing-gate.sh iOS "${names[@]}"
+        # APPLE_TEAM_ID is the macOS desktop build's too, so on its own it does not configure iOS.
+        run: >-
+          bash scripts/ci/signing-gate.sh iOS
+          IOS_DIST_CERT_P12_BASE64 IOS_DIST_CERT_PASSWORD IOS_PROVISIONING_PROFILE_BASE64
+          --shared APPLE_TEAM_ID
+          --upload APPSTORE_KEY_ID APPSTORE_ISSUER_ID APPSTORE_PRIVATE_KEY
 
       - name: Select Xcode
         env:
@@ -338,7 +344,7 @@ jobs:
           retention-days: 7
 
       - name: Upload to App Store Connect (TestFlight)
-        if: inputs.mode == 'upload' && steps.signing.outputs.ready == 'true'
+        if: inputs.mode == 'upload' && steps.signing.outputs.upload == 'true'
         env:
           APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
           APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
@@ -391,10 +397,10 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ inputs.mode != 'dry-run' && secrets.ANDROID_KEY_ALIAS || '' }}
           ANDROID_KEY_PASSWORD: ${{ inputs.mode != 'dry-run' && secrets.ANDROID_KEY_PASSWORD || '' }}
           PLAY_SERVICE_ACCOUNT_JSON: ${{ inputs.mode == 'upload' && secrets.PLAY_SERVICE_ACCOUNT_JSON || '' }}
-        run: |
-          names=(ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD)
-          if [ "$MODE" = upload ]; then names+=(PLAY_SERVICE_ACCOUNT_JSON); fi
-          bash scripts/ci/signing-gate.sh Android "${names[@]}"
+        run: >-
+          bash scripts/ci/signing-gate.sh Android
+          ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD
+          --upload PLAY_SERVICE_ACCOUNT_JSON
 
       - name: Node.js
         uses: actions/setup-node@v4
@@ -518,7 +524,7 @@ jobs:
           retention-days: 7
 
       - name: Upload to Google Play internal testing
-        if: inputs.mode == 'upload' && steps.signing.outputs.ready == 'true'
+        if: inputs.mode == 'upload' && steps.signing.outputs.upload == 'true'
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           PLAY_RELEASE_STATUS: ${{ inputs.play_release_status }}

@@ -16,12 +16,14 @@ name: Desktop Build
 #
 # Secrets for sign, as repository secrets or in the "production" environment:
 #   macOS    APPLE_CERTIFICATE (base64 .p12 with a Developer ID Application identity),
-#            APPLE_CERTIFICATE_PASSWORD, APPLE_ID, APPLE_PASSWORD (app-specific), APPLE_TEAM_ID;
-#            APPLE_SIGNING_IDENTITY (the certificate's name) only if the .p12 holds several
+#            APPLE_CERTIFICATE_PASSWORD, APPLE_ID, APPLE_PASSWORD (app-specific), APPLE_TEAM_ID
+#            (the iOS release uses it too); APPLE_SIGNING_IDENTITY (the certificate's name) only
+#            if the .p12 holds several
 #   Windows  AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_SUBSCRIPTION_ID, AZURE_SIGNING_ENDPOINT,
 #            AZURE_SIGNING_ACCOUNT, AZURE_CERTIFICATE_PROFILE, with a federated credential for
 #            repo:companionintelligence/CI-Spellbook:environment:production
-# A platform with none of its secrets builds as in a dry run and says why; with only some, it fails.
+# A platform with none of its secrets (APPLE_TEAM_ID alone does not count) builds as in a dry run
+# and says why; with only some of them, it fails and names the missing ones.
 #
 # Nothing is released or submitted to a store: artifacts stay on the run. This repository is
 # public, so any signed-in GitHub user can download them. Linux packages are not signed; every
@@ -113,9 +115,11 @@ jobs:
           APPLE_ID: ${{ inputs.mode == 'sign' && secrets.APPLE_ID || '' }}
           APPLE_PASSWORD: ${{ inputs.mode == 'sign' && secrets.APPLE_PASSWORD || '' }}
           APPLE_TEAM_ID: ${{ inputs.mode == 'sign' && secrets.APPLE_TEAM_ID || '' }}
+        # APPLE_TEAM_ID is the iOS release's too, so on its own it does not configure macOS.
         run: >-
           bash scripts/ci/signing-gate.sh macOS
-          APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID
+          APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_ID APPLE_PASSWORD
+          --shared APPLE_TEAM_ID
 
       - name: Node.js
         uses: actions/setup-node@v4
