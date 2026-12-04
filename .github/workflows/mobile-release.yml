@@ -229,6 +229,14 @@ jobs:
             echo "::error::IOS_DIST_CERT_P12_BASE64 holds no valid Apple Distribution identity"
             exit 1
           fi
+          # This log is public, and xcodebuild prints the identity's name, which carries the account
+          # holder's, on its code-signing steps. Mask each name, whole and on its own.
+          NAMES=$(security find-identity -v -p codesigning "$KEYCHAIN" | awk -F'"' '/Apple Distribution/ { print $2 }')
+          while IFS= read -r NAME; do
+            HOLDER=${NAME#Apple Distribution: }
+            echo "::add-mask::$NAME"
+            echo "::add-mask::${HOLDER% (*)}"
+          done <<< "$NAMES"
 
           PROFILE="$RUNNER_TEMP/spellbook.mobileprovision"
           printf '%s' "$PROFILE_BASE64" | base64 --decode > "$PROFILE"
@@ -253,6 +261,12 @@ jobs:
           print(profile['UUID'])
           PY
           )
+          # Mask the profile's name, which xcodebuild prints too, and the team's name. Not from the
+          # Python above, whose output goes into UUID.
+          for KEY in Name TeamName; do
+            VALUE=$(plutil -extract "$KEY" raw "$RUNNER_TEMP/profile.plist")
+            echo "::add-mask::$VALUE"
+          done
           rm -f "$RUNNER_TEMP/profile.plist"
           # Xcode 16 and later read the second directory; older tools the first.
           for DIR in "$HOME/Library/MobileDevice/Provisioning Profiles" \
