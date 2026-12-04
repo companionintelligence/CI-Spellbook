@@ -7,7 +7,9 @@ rust-version = "1.77.2"
 publish = false
 
 [build-dependencies]
-tauri-build = { version = "=2.12.5", features = [] }
+# tauri-build is versioned apart from tauri; 2.7.4 is the release that pairs with tauri 2.12.5
+# (and the one Cargo.lock records).
+tauri-build = { version = "=2.7.4", features = [] }
 
 [dependencies]
 tauri = { version = "=2.12.5", features = [] }
@@ -18,3 +20,9 @@ lto = true
 opt-level = "s"
 panic = "abort"
 strip = true
+
+# Proc macros and build scripts only run on the build host. Rust 1.94 strips them into libraries
+# that macOS 27 refuses to load ("mis-aligned LINKEDIT string pool", reported as "can't find
+# crate"); Rust 1.99.1 does not. They are never shipped, so leave them unstripped.
+[profile.release.build-override]
+strip = false
