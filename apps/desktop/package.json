@@ -5,7 +5,7 @@
   "description": "Companion Spellbook desktop shell (Tauri 2)",
   "scripts": {
     "tauri": "tauri",
-    "dev": "tauri dev",
+    "dev": "npm run icons && tauri dev",
     "build": "npm run icons && tauri build",
     "build:debug": "npm run icons && tauri build --debug",
     "test:native": "node --test tests/*.test.mjs",

@@ -8,7 +8,7 @@ modify the catalog content.
 npm ci                      # at the repository root: the web app and its canon packages
 cd apps/desktop
 npm ci
-npm run dev                 # starts the Vite dev server on port 5173 and the shell
+npm run dev                 # generates the icons, then starts the Vite dev server (port 5173) and the shell
 npm run build               # generates the icons and builds installers for this machine
 npm run test:native
 ```

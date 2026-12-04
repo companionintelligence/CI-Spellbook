@@ -28,10 +28,12 @@ test('Spellbook can make outbound HTTPS requests without allowing cleartext serv
   assert.doesNotMatch(csp, /connect-src[^;]*http:\/\/(?!localhost:\*)/);
 });
 
-test('desktop build generates all required platform icons', () => {
+test('desktop build and dev generate all required platform icons first', () => {
   assert.deepEqual(config.bundle.icon, ['icons/32x32.png', 'icons/128x128.png', 'icons/128x128@2x.png', 'icons/icon.icns', 'icons/icon.ico']);
   assert.match(pkg.scripts.icons, /^tauri icon /);
   assert.match(pkg.scripts.build, /npm run icons && tauri build/);
+  // The icons are not committed, and the shell does not compile without them, in dev either.
+  assert.match(pkg.scripts.dev, /npm run icons && tauri dev/);
 });
 
 test('every exact crate pin in Cargo.toml is a version Cargo.lock records', async () => {
