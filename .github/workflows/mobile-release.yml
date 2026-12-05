@@ -1,0 +1,549 @@
+name: Mobile Release
+
+# Store builds of the Capacitor shells in apps/ios and apps/android: an App Store IPA and a Google
+# Play app bundle. mobile-build.yml stays the quick check that needs no secrets.
+#
+# Manual dispatch only, like every other workflow here:
+#
+#   gh workflow run mobile-release.yml --repo companionintelligence/CI-Spellbook --ref <branch>
+#
+# mode:
+#   dry-run (default)  builds the release configurations, reads no signing secrets and uploads
+#                      UNSIGNED artifacts
+#   sign               signs with the secrets below and keeps the signed artifacts on the run
+#   upload             signs, then sends iOS to App Store Connect (TestFlight) and Android to
+#                      Google Play's internal testing track
+# Nothing here submits for App Store review or releases to Google Play production.
+#
+# Secrets, as repository secrets or in the "production" environment (sign and upload run there):
+#   iOS      APPLE_TEAM_ID (the macOS desktop build uses it too), IOS_DIST_CERT_P12_BASE64,
+#            IOS_DIST_CERT_PASSWORD, IOS_PROVISIONING_PROFILE_BASE64 (an App Store profile for
+#            com.companionintelligence.spellbook); upload also needs APPSTORE_KEY_ID,
+#            APPSTORE_ISSUER_ID and APPSTORE_PRIVATE_KEY (the text of the .p8)
+#   Android  ANDROID_KEYSTORE_BASE64 (the Play upload key), ANDROID_KEYSTORE_PASSWORD,
+#            ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD; upload also needs PLAY_SERVICE_ACCOUNT_JSON
+# A platform with none of its secrets (APPLE_TEAM_ID alone does not count) still builds, uploads the
+# artifact marked UNSIGNED and says why in the run summary. In upload mode, a platform with its
+# signing secrets but none of its upload secrets signs, keeps the signed artifact on the run and says
+# why it did not upload. A partly configured platform fails and names the missing secrets: some
+# signing secrets without the rest, upload secrets without the signing ones, or only some of the
+# upload secrets.
+#
+# VITE_SENTRY_DSN and GA_MEASUREMENT_ID are deliberately unset, so store builds carry no error
+# reporting and no analytics, which is what apps/ios/ios/App/App/PrivacyInfo.xcprivacy declares.
+#
+# This repository is public: run artifacts can be downloaded by any signed-in GitHub user, so they
+# are kept for a week.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dry-run: unsigned. sign: signed artifacts. upload: also TestFlight and Play internal testing.'
+        type: choice
+        options:
+          - dry-run
+          - sign
+          - upload
+        default: dry-run
+      platform:
+        description: 'Store builds to make'
+        type: choice
+        options:
+          - both
+          - ios
+          - android
+        default: both
+      version_name:
+        description: 'Version shown in the stores, such as 1.0.1. Empty keeps the value in the project.'
+        type: string
+        default: ''
+      xcode_version:
+        description: 'Xcode on the macOS runner, such as 27.0. Empty keeps the runner default.'
+        type: string
+        default: ''
+      play_release_status:
+        description: 'Status of the Google Play internal testing release (upload mode)'
+        type: choice
+        options:
+          - draft
+          - completed
+        default: draft
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: mobile-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # 22, matching ci.yml and the Dockerfile's runtime.
+  NODE_VERSION: '22'
+
+jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-24.04
+    outputs:
+      name: ${{ steps.version.outputs.name }}
+      build: ${{ steps.version.outputs.build }}
+    steps:
+      - name: Choose the version and build number
+        id: version
+        env:
+          VERSION_NAME: ${{ inputs.version_name }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$VERSION_NAME" && ! "$VERSION_NAME" =~ ^[0-9]{1,4}(\.[0-9]{1,4}){0,2}$ ]]; then
+            echo "::error::version_name must be one to three dot-separated numbers, such as 1.0.1"
+            exit 1
+          fi
+          # Minutes since 2026-01-01 00:00 UTC: larger on every later run, and far below Google
+          # Play's versionCode limit of 2100000000.
+          BUILD=$(( ($(date -u +%s) - 1767225600) / 60 ))
+          {
+            echo "name=$VERSION_NAME"
+            echo "build=$BUILD"
+          } >> "$GITHUB_OUTPUT"
+          echo "Version ${VERSION_NAME:-from the project}, build $BUILD" >> "$GITHUB_STEP_SUMMARY"
+
+  ios:
+    name: iOS (App Store)
+    needs: version
+    if: inputs.platform != 'android'
+    # Capacitor 8 and App Store Connect need Xcode 26 or later; pinned so the runner cannot move.
+    runs-on: macos-26
+    timeout-minutes: 60
+    # Dry runs get their own empty environment, so they never see production secrets.
+    environment: ${{ inputs.mode == 'dry-run' && 'dry-run' || 'production' }}
+    env:
+      VERSION_NAME: ${{ needs.version.outputs.name }}
+      BUILD_NUMBER: ${{ needs.version.outputs.build }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Decide whether to sign
+        id: signing
+        env:
+          MODE: ${{ inputs.mode }}
+          APPLE_TEAM_ID: ${{ inputs.mode != 'dry-run' && secrets.APPLE_TEAM_ID || '' }}
+          IOS_DIST_CERT_P12_BASE64: ${{ inputs.mode != 'dry-run' && secrets.IOS_DIST_CERT_P12_BASE64 || '' }}
+          IOS_DIST_CERT_PASSWORD: ${{ inputs.mode != 'dry-run' && secrets.IOS_DIST_CERT_PASSWORD || '' }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ inputs.mode != 'dry-run' && secrets.IOS_PROVISIONING_PROFILE_BASE64 || '' }}
+          APPSTORE_KEY_ID: ${{ inputs.mode == 'upload' && secrets.APPSTORE_KEY_ID || '' }}
+          APPSTORE_ISSUER_ID: ${{ inputs.mode == 'upload' && secrets.APPSTORE_ISSUER_ID || '' }}
+          APPSTORE_PRIVATE_KEY: ${{ inputs.mode == 'upload' && secrets.APPSTORE_PRIVATE_KEY || '' }}
+        # APPLE_TEAM_ID is the macOS desktop build's too, so on its own it does not configure iOS.
+        run: >-
+          bash scripts/ci/signing-gate.sh iOS
+          IOS_DIST_CERT_P12_BASE64 IOS_DIST_CERT_PASSWORD IOS_PROVISIONING_PROFILE_BASE64
+          --shared APPLE_TEAM_ID
+          --upload APPSTORE_KEY_ID APPSTORE_ISSUER_ID APPSTORE_PRIVATE_KEY
+
+      - name: Select Xcode
+        env:
+          XCODE_VERSION: ${{ inputs.xcode_version }}
+        run: |
+          set -euo pipefail
+          if [ -n "$XCODE_VERSION" ]; then
+            if [[ ! "$XCODE_VERSION" =~ ^[0-9]{2}(\.[0-9]{1,2}){0,2}$ ]]; then
+              echo "::error::xcode_version must look like 27.0"
+              exit 1
+            fi
+            APP="/Applications/Xcode_${XCODE_VERSION}.app"
+            if [ ! -d "$APP" ]; then
+              echo "::error::$APP is not on this runner. Installed: $(printf '%s ' /Applications/Xcode*.app)"
+              exit 1
+            fi
+            sudo xcode-select -s "$APP/Contents/Developer"
+          fi
+          xcodebuild -version
+          SDK=$(xcrun --sdk iphoneos --show-sdk-version)
+          if [ "${SDK%%.*}" -lt 26 ]; then
+            echo "::error::App Store Connect needs the iOS 26 SDK or later; this is $SDK"
+            exit 1
+          fi
+          if [ "${SDK%%.*}" -lt 27 ]; then
+            echo "::warning::Built with the iOS $SDK SDK. From April 2027 App Store uploads need the iOS 27 SDK: set xcode_version to a 27 release once the runner has one."
+          fi
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/ios/package-lock.json
+
+      - name: Install web dependencies
+        run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check native shell configs
+        run: npm run test:native
+
+      - name: Build web bundle
+        run: npm run build
+
+      - name: Check the bundle carries no error reporting
+        run: npm run assert:no-sentry-without-dsn -- --no-build
+
+      - name: Install iOS shell dependencies
+        working-directory: apps/ios
+        run: npm ci
+
+      - name: Capacitor sync (iOS)
+        working-directory: apps/ios
+        run: npx cap sync ios
+
+      - name: Import the distribution certificate and profile
+        if: steps.signing.outputs.ready == 'true'
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          CERT_BASE64: ${{ secrets.IOS_DIST_CERT_P12_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
+          PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
+          KEYCHAIN_PASSWORD=$(uuidgen)
+          printf '%s' "$CERT_BASE64" | base64 --decode > "$RUNNER_TEMP/distribution.p12"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/distribution.p12" -k "$KEYCHAIN" -P "$CERT_PASSWORD" \
+            -T /usr/bin/codesign -T /usr/bin/security
+          rm -f "$RUNNER_TEMP/distribution.p12"
+          # Without the partition list codesign waits on a prompt no runner can answer.
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" > /dev/null
+          security list-keychains -d user -s "$KEYCHAIN" login.keychain-db
+
+          IDENTITY=$(security find-identity -v -p codesigning "$KEYCHAIN" | awk '/Apple Distribution/ && !found { print toupper($2); found = 1 }')
+          if [ -z "$IDENTITY" ]; then
+            echo "::error::IOS_DIST_CERT_P12_BASE64 holds no valid Apple Distribution identity"
+            exit 1
+          fi
+          # This log is public, and xcodebuild prints the identity's name, which carries the account
+          # holder's, on its code-signing steps. Mask each name, whole and on its own.
+          NAMES=$(security find-identity -v -p codesigning "$KEYCHAIN" | awk -F'"' '/Apple Distribution/ { print $2 }')
+          while IFS= read -r NAME; do
+            HOLDER=${NAME#Apple Distribution: }
+            echo "::add-mask::$NAME"
+            echo "::add-mask::${HOLDER% (*)}"
+          done <<< "$NAMES"
+
+          PROFILE="$RUNNER_TEMP/spellbook.mobileprovision"
+          printf '%s' "$PROFILE_BASE64" | base64 --decode > "$PROFILE"
+          security cms -D -i "$PROFILE" > "$RUNNER_TEMP/profile.plist"
+          UUID=$(python3 - "$RUNNER_TEMP/profile.plist" "$IDENTITY" <<'PY'
+          import hashlib, os, plistlib, sys
+          with open(sys.argv[1], 'rb') as handle:
+              profile = plistlib.load(handle)
+          problems = []
+          app_id = profile.get('Entitlements', {}).get('application-identifier', '')
+          if app_id.split('.', 1)[-1] != 'com.companionintelligence.spellbook':
+              problems.append('it is for another app ID')
+          if os.environ['APPLE_TEAM_ID'] not in profile.get('TeamIdentifier', []):
+              problems.append('it belongs to a team other than APPLE_TEAM_ID')
+          if 'ProvisionedDevices' in profile or profile.get('ProvisionsAllDevices'):
+              problems.append('it is not an App Store profile')
+          certificates = {hashlib.sha1(c).hexdigest().upper() for c in profile.get('DeveloperCertificates', [])}
+          if sys.argv[2] not in certificates:
+              problems.append('it does not include the certificate in IOS_DIST_CERT_P12_BASE64')
+          if problems:
+              sys.exit('::error::IOS_PROVISIONING_PROFILE_BASE64 cannot be used: ' + '; '.join(problems))
+          print(profile['UUID'])
+          PY
+          )
+          # Mask the profile's name, which xcodebuild prints too, and the team's name. Not from the
+          # Python above, whose output goes into UUID.
+          for KEY in Name TeamName; do
+            VALUE=$(plutil -extract "$KEY" raw "$RUNNER_TEMP/profile.plist")
+            echo "::add-mask::$VALUE"
+          done
+          rm -f "$RUNNER_TEMP/profile.plist"
+          # Xcode 16 and later read the second directory; older tools the first.
+          for DIR in "$HOME/Library/MobileDevice/Provisioning Profiles" \
+            "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$DIR"
+            cp "$PROFILE" "$DIR/$UUID.mobileprovision"
+          done
+          echo "PROFILE_UUID=$UUID" >> "$GITHUB_ENV"
+
+      - name: Archive (Release)
+        working-directory: apps/ios/ios/App
+        env:
+          SIGN: ${{ steps.signing.outputs.ready }}
+          TEAM_ID: ${{ steps.signing.outputs.ready == 'true' && secrets.APPLE_TEAM_ID || '' }}
+        run: |
+          set -euo pipefail
+          args=(
+            -project App.xcodeproj -scheme App -configuration Release
+            -destination 'generic/platform=iOS'
+            -archivePath "$RUNNER_TEMP/Spellbook.xcarchive"
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
+          )
+          if [ -n "$VERSION_NAME" ]; then args+=(MARKETING_VERSION="$VERSION_NAME"); fi
+          if [ "$SIGN" = true ]; then
+            # A command-line setting would apply to package targets too, which refuse a profile;
+            # the xcconfig gives it to the App target only.
+            # shellcheck disable=SC2016
+            printf 'PROFILE_App = %s\nPROVISIONING_PROFILE_SPECIFIER = $(PROFILE_$(TARGET_NAME))\n' "$PROFILE_UUID" > "$RUNNER_TEMP/signing.xcconfig"
+            args+=(-xcconfig "$RUNNER_TEMP/signing.xcconfig" CODE_SIGN_STYLE=Manual
+              CODE_SIGN_IDENTITY='Apple Distribution' DEVELOPMENT_TEAM="$TEAM_ID")
+          else
+            args+=(CODE_SIGNING_ALLOWED=NO)
+          fi
+          xcodebuild "${args[@]}" archive
+
+      - name: Check the archive
+        run: |
+          set -euo pipefail
+          APP="$RUNNER_TEMP/Spellbook.xcarchive/Products/Applications/App.app"
+          test -f "$APP/public/index.html" || { echo "::error::The app has no public/index.html: the web bundle was not synced"; exit 1; }
+          plutil -lint "$APP/PrivacyInfo.xcprivacy"
+          BUILT=$(plutil -extract CFBundleVersion raw "$APP/Info.plist")
+          [ "$BUILT" = "$BUILD_NUMBER" ] || { echo "::error::Build number is $BUILT, expected $BUILD_NUMBER"; exit 1; }
+          echo "iOS version $(plutil -extract CFBundleShortVersionString raw "$APP/Info.plist") ($BUILT)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Export the App Store IPA
+        if: steps.signing.outputs.ready == 'true'
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$TEAM_ID" =~ ^[A-Z0-9]{10}$ ]]; then
+            echo "::error::APPLE_TEAM_ID must be the 10-character team ID"
+            exit 1
+          fi
+          sed -e "s|__APPLE_TEAM_ID__|$TEAM_ID|" -e "s|__PROVISIONING_PROFILE_UUID__|$PROFILE_UUID|" \
+            apps/ios/ExportOptions.plist.template > "$RUNNER_TEMP/ExportOptions.plist"
+          plutil -lint "$RUNNER_TEMP/ExportOptions.plist"
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/Spellbook.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export"
+          IPA=$(find "$RUNNER_TEMP/export" -name '*.ipa' -print -quit)
+          test -n "$IPA" || { echo "::error::The export produced no IPA"; exit 1; }
+          ditto -x -k "$IPA" "$RUNNER_TEMP/ipa"
+          codesign --verify --deep --strict "$RUNNER_TEMP/ipa/Payload/App.app"
+          ls -l "$RUNNER_TEMP/export"
+
+      - name: Package the unsigned archive
+        if: steps.signing.outputs.ready != 'true'
+        run: ditto -c -k --keepParent "$RUNNER_TEMP/Spellbook.xcarchive" "$RUNNER_TEMP/Spellbook-ios-UNSIGNED.xcarchive.zip"
+
+      - name: Upload the unsigned archive
+        if: steps.signing.outputs.ready != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: spellbook-ios-xcarchive-UNSIGNED
+          path: ${{ runner.temp }}/Spellbook-ios-UNSIGNED.xcarchive.zip
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload the signed IPA
+        if: steps.signing.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: spellbook-ios-app-store-ipa
+          path: ${{ runner.temp }}/export/*.ipa
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload to App Store Connect (TestFlight)
+        if: inputs.mode == 'upload' && steps.signing.outputs.upload == 'true'
+        env:
+          APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          APPSTORE_PRIVATE_KEY: ${{ secrets.APPSTORE_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf '%s\n' "$APPSTORE_PRIVATE_KEY" > "$RUNNER_TEMP/AuthKey.p8"
+          plutil -replace destination -string upload "$RUNNER_TEMP/ExportOptions.plist"
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/Spellbook.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/upload" \
+            -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
+            -authenticationKeyID "$APPSTORE_KEY_ID" \
+            -authenticationKeyIssuerID "$APPSTORE_ISSUER_ID"
+          echo "iOS: uploaded to App Store Connect. Review submission stays manual." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove signing material
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
+          rm -f "$RUNNER_TEMP/AuthKey.p8" "$RUNNER_TEMP/distribution.p12" "$RUNNER_TEMP/profile.plist" \
+            "$RUNNER_TEMP/spellbook.mobileprovision"
+          if [ -n "${PROFILE_UUID:-}" ]; then
+            rm -f "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_UUID.mobileprovision" \
+              "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
+          fi
+
+  android:
+    name: Android (Google Play)
+    needs: version
+    if: inputs.platform != 'ios'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: ${{ inputs.mode == 'dry-run' && 'dry-run' || 'production' }}
+    env:
+      ANDROID_VERSION_CODE: ${{ needs.version.outputs.build }}
+      ANDROID_VERSION_NAME: ${{ needs.version.outputs.name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Decide whether to sign
+        id: signing
+        env:
+          MODE: ${{ inputs.mode }}
+          ANDROID_KEYSTORE_BASE64: ${{ inputs.mode != 'dry-run' && secrets.ANDROID_KEYSTORE_BASE64 || '' }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ inputs.mode != 'dry-run' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
+          ANDROID_KEY_ALIAS: ${{ inputs.mode != 'dry-run' && secrets.ANDROID_KEY_ALIAS || '' }}
+          ANDROID_KEY_PASSWORD: ${{ inputs.mode != 'dry-run' && secrets.ANDROID_KEY_PASSWORD || '' }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ inputs.mode == 'upload' && secrets.PLAY_SERVICE_ACCOUNT_JSON || '' }}
+        run: >-
+          bash scripts/ci/signing-gate.sh Android
+          ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD
+          --upload PLAY_SERVICE_ACCOUNT_JSON
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/android/package-lock.json
+
+      - name: Install web dependencies
+        run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check native shell configs
+        run: npm run test:native
+
+      - name: Build web bundle
+        run: npm run build
+
+      - name: Check the bundle carries no error reporting
+        run: npm run assert:no-sentry-without-dsn -- --no-build
+
+      - name: JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Android SDK
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
+        with:
+          # Empty: the default list names the removed `tools` package (see mobile-build.yml).
+          packages: ''
+
+      - name: Install SDK components
+        run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0"
+
+      - name: Install Android shell dependencies
+        working-directory: apps/android
+        run: npm ci
+
+      - name: Capacitor sync (Android)
+        working-directory: apps/android
+        run: npx cap sync android
+
+      - name: Write the upload keystore
+        if: steps.signing.outputs.ready == 'true'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          umask 077
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.keystore"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.keystore" >> "$GITHUB_ENV"
+
+      - name: Gradle bundleRelease
+        working-directory: apps/android/android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ steps.signing.outputs.ready == 'true' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
+          ANDROID_KEY_ALIAS: ${{ steps.signing.outputs.ready == 'true' && secrets.ANDROID_KEY_ALIAS || '' }}
+          ANDROID_KEY_PASSWORD: ${{ steps.signing.outputs.ready == 'true' && secrets.ANDROID_KEY_PASSWORD || '' }}
+        run: ./gradlew bundleRelease --no-daemon
+
+      - name: Get bundletool
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/bundletool.jar" \
+            https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
+          echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  $RUNNER_TEMP/bundletool.jar" | sha256sum -c -
+          echo "BUNDLETOOL_JAR=$RUNNER_TEMP/bundletool.jar" >> "$GITHUB_ENV"
+
+      - name: Check the app bundle
+        run: |
+          set -euo pipefail
+          AAB=apps/android/android/app/build/outputs/bundle/release/app-release.aab
+          unzip -l "$AAB" base/assets/public/index.html > /dev/null \
+            || { echo "::error::The bundle has no web assets: the web bundle was not synced"; exit 1; }
+          manifest() { java -jar "$BUNDLETOOL_JAR" dump manifest --bundle="$AAB" --xpath="$1"; }
+          CODE=$(manifest /manifest/@android:versionCode)
+          NAME=$(manifest /manifest/@android:versionName)
+          TARGET=$(manifest /manifest/uses-sdk/@android:targetSdkVersion)
+          [ "$CODE" = "$ANDROID_VERSION_CODE" ] || { echo "::error::versionCode is $CODE, expected $ANDROID_VERSION_CODE"; exit 1; }
+          [ "$TARGET" -ge 36 ] || { echo "::error::targetSdkVersion is $TARGET; Google Play needs 36"; exit 1; }
+          node scripts/check-android-16kb.mjs "$AAB"
+          echo "Android version $NAME ($CODE), target API $TARGET" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check the signature
+        if: steps.signing.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          AAB=apps/android/android/app/build/outputs/bundle/release/app-release.aab
+          VERIFICATION=$(jarsigner -verify "$AAB")
+          grep -q '^jar verified' <<< "$VERIFICATION" || { echo "::error::The bundle is not signed"; exit 1; }
+          CERTIFICATE=$(keytool -printcert -jarfile "$AAB")
+          if grep -q 'CN=Android Debug' <<< "$CERTIFICATE"; then
+            echo "::error::The bundle is signed with the Android debug key, which Google Play refuses"
+            exit 1
+          fi
+          # The fingerprint only: Play Console shows the upload key's, and the two must match.
+          grep -m1 'SHA256:' <<< "$CERTIFICATE"
+
+      - name: Name the artifact
+        env:
+          SIGNED: ${{ steps.signing.outputs.ready }}
+        run: |
+          set -euo pipefail
+          AAB=apps/android/android/app/build/outputs/bundle/release/app-release.aab
+          SUFFIX=UNSIGNED
+          if [ "$SIGNED" = true ]; then SUFFIX=signed; fi
+          cp "$AAB" "$RUNNER_TEMP/spellbook-$ANDROID_VERSION_CODE-$SUFFIX.aab"
+          echo "RELEASE_AAB=$RUNNER_TEMP/spellbook-$ANDROID_VERSION_CODE-$SUFFIX.aab" >> "$GITHUB_ENV"
+          echo "ARTIFACT=spellbook-android-aab-$SUFFIX" >> "$GITHUB_ENV"
+
+      - name: Upload the app bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARTIFACT }}
+          path: ${{ env.RELEASE_AAB }}
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload to Google Play internal testing
+        if: inputs.mode == 'upload' && steps.signing.outputs.upload == 'true'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PLAY_RELEASE_STATUS: ${{ inputs.play_release_status }}
+        run: node scripts/upload-play-internal.mjs "$RELEASE_AAB"
+
+      - name: Remove signing material
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.keystore"

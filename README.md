@@ -97,8 +97,10 @@ normally under real Node. See the deno-migration PR for details.
 | <https://magic.ci.computer> | The public site: a Cloudflare Pages project connected to this repository. Cloudflare builds and deploys it itself; no workflow in this repo does. | `npm run build` to `dist/`, with `NODE_AUTH_TOKEN` set in the Pages project (the canon packages are private). See [`docs/operations/cloudflare-pages.md`](docs/operations/cloudflare-pages.md). |
 | `ghcr.io/companionintelligence/ci-spellbook` | The container the Hub App Store installs (nginx on port 5500). | The `Dockerfile` (Deno), published by `docker-publish.yml`, which is started by hand. |
 | Android APK, iOS Simulator app | Unsigned debug builds of the Capacitor shells in `apps/`. Not published anywhere and not store builds; see [Mobile apps](#mobile-apps-ios-and-android). | `mobile-build.yml`, started by hand. |
+| App Store IPA, Google Play app bundle | Store builds of the same shells, signed when the secrets are set; an upload goes to TestFlight and Play's internal testing track, never to review or production. | `mobile-release.yml`, started by hand. |
+| macOS DMG, Windows installers, Linux packages | The [desktop shell](apps/desktop/README.md), signed on macOS and Windows when the secrets are set. Not published anywhere. | `desktop-build.yml`, started by hand. |
 
-`.github/workflows/ci.yml` tests and smoke-builds; it does not deploy. All three workflows are `workflow_dispatch`-only (see [`docs/CI.md`](docs/CI.md)).
+`.github/workflows/ci.yml` tests and smoke-builds; it does not deploy. Every workflow is `workflow_dispatch`-only (see [`docs/CI.md`](docs/CI.md)).
 
 ## Run with Docker
 
@@ -161,7 +163,14 @@ What differs from Capacitor's defaults, and why:
 - Plugins: `@capacitor/app`, `@capacitor/splash-screen` and `@capacitor/status-bar`, configured in `capacitor.config.ts`. The web app does not call them.
 - Icons and splash are generated from `apps/assets/`, which is built from `@companionintelligence/assets`' `logo.app-icon` (the company mark) on the app's navy. They are placeholders, not Spellbook-specific artwork. To regenerate: `npx @capacitor/assets@3 generate --ios --assetPath ../assets --iconBackgroundColor '#071533' --iconBackgroundColorDark '#071533' --splashBackgroundColor '#071533' --splashBackgroundColorDark '#071533'` from `apps/ios` (use `--android` in `apps/android`).
 
-`mobile-build.yml` builds an **unsigned** debug APK and an **unsigned** iOS Simulator `.app` and uploads them as artifacts. It is not a store build: there is no signing, no store listing and no privacy declaration yet.
+`mobile-build.yml` builds an **unsigned** debug APK and an **unsigned** iOS Simulator `.app` and uploads them as artifacts. It checks the APK for 16 KB page support and needs no secrets.
+
+`mobile-release.yml` makes the store builds. Its `mode` input defaults to `dry-run`, which builds an unsigned iOS release archive and an unsigned Android app bundle and reads no signing secrets. `sign` signs them with the secrets listed at the top of the workflow, and `upload` also sends the IPA to App Store Connect (TestFlight) and the bundle to Google Play's internal testing track (as a draft unless you choose otherwise). It never submits for review or releases to production. A platform without its secrets still builds, marks the artifact unsigned and says why. In `upload` mode, a platform that has its signing secrets but none of its upload secrets signs, keeps the artifact on the run and says why it did not upload. A half-configured one fails and names the missing secrets. `APPLE_TEAM_ID`, which iOS shares with the macOS desktop build, does not on its own count as configuring either. The build number is minutes since 2026-01-01 UTC, so every run's is larger than the last; `version_name` sets the version the stores show.
+
+- The iOS app ships a privacy manifest, [`PrivacyInfo.xcprivacy`](apps/ios/ios/App/App/PrivacyInfo.xcprivacy), that declares no tracking, no collected data and no required-reason API use. That holds because the release build sets neither `VITE_SENTRY_DSN` nor `GA_MEASUREMENT_ID` and neither the app's Swift sources nor its Capacitor plugins call such an API (Capacitor and Cordova ship their own manifests). Change the manifest and the App Store privacy answers together with any of that.
+- The App Store export options are [`apps/ios/ExportOptions.plist.template`](apps/ios/ExportOptions.plist.template), filled from the signing secrets.
+- Android release versions and the upload key come only from environment variables (`ANDROID_VERSION_CODE`, `ANDROID_VERSION_NAME`, `ANDROID_KEYSTORE_PATH` and the key passwords); without a keystore, `./gradlew bundleRelease` makes an unsigned bundle.
+- Google Play takes an app's first bundle by hand in Play Console; the upload mode works after that.
 
 ## Tests
 
