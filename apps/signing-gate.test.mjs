@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -199,5 +199,20 @@ test('the store upload steps run only in upload mode and only when the gate says
   for (const [job, name] of [['ios', 'Upload to App Store Connect (TestFlight)'], ['android', 'Upload to Google Play internal testing']]) {
     const step = await workflowStep('mobile-release.yml', job, name);
     assert.equal(step.if, "inputs.mode == 'upload' && steps.signing.outputs.upload == 'true'");
+  }
+});
+
+test('every Azure signing step sets cache-dependencies: false', async () => {
+  const workflows = new URL('../.github/workflows/', import.meta.url);
+  const steps = [];
+  for (const file of await readdir(workflows)) {
+    const text = (await readFile(new URL(file, workflows), 'utf8')).replace(/\r\n/g, '\n');
+    for (const step of text.split(/^(?= {6}- )/m)) {
+      if (/^\s+(?:- )?uses: azure\/artifact-signing-action@/im.test(step)) steps.push([file, step]);
+    }
+  }
+  assert.ok(steps.length > 0, 'a workflow signs with Azure Artifact Signing');
+  for (const [file, step] of steps) {
+    assert.match(step, /^ {8}with:\n(?: {10}.*\n)*? {10}cache-dependencies: false$/m, `${file}: ${step.split('\n')[0].trim()}`);
   }
 });
