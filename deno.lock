@@ -4,7 +4,7 @@
     "npm:@companionintelligence/assets@^1.5.1": "1.5.1_@companionintelligence+tokens@1.2.0",
     "npm:@companionintelligence/config@^1.2.0": "1.2.0_eslint@9.39.5_prettier@3.9.9_typescript@6.0.3",
     "npm:@companionintelligence/tokens@^1.2.0": "1.2.0",
-    "npm:@playwright/test@^1.58.1": "1.58.1",
+    "npm:@playwright/test@^1.65.2": "1.65.2",
     "npm:@sentry/react@^10.69.0": "10.69.0_react@18.3.1",
     "npm:@tailwindcss/vite@^4.1.7": "4.1.7_vite@5.4.19",
     "npm:@types/react-dom@^18.3.1": "18.3.7_@types+react@18.3.31",
@@ -16,7 +16,7 @@
     "npm:marked-highlight@^2.2.4": "2.2.4_marked@5.1.2",
     "npm:marked@^5.1.1": "5.1.2",
     "npm:minisearch@^7.2.0": "7.2.0",
-    "npm:playwright@*": "1.58.1",
+    "npm:playwright@*": "1.65.2",
     "npm:react-dom@^18.2.0": "18.3.1_react@18.3.1",
     "npm:react@^18.2.0": "18.3.1",
     "npm:tailwindcss@^4.1.7": "4.1.7",
@@ -519,8 +519,8 @@
     "@oxc-project/types@0.142.0": {
       "integrity": "sha512-7W+2q5AKQVU36fkaryontrHn3YDt1RyUYXatw9i5H8ocYe2sPKSFB6eS8WNPeRKiN1qAWWZUPm7gwFzJGrccqQ=="
     },
-    "@playwright/test@1.58.1": {
-      "integrity": "sha512-6LdVIUERWxQMmUSSQi0I53GgCBYgM2RpGngCPY7hSeju+VrKjq3lvs7HpJoPbDiY5QM5EYRtRX5fvrinnMAz3w==",
+    "@playwright/test@1.65.2": {
+      "integrity": "sha512-YCNiTHPXCL7V3SOXfjAW27WcmwhqtInvsSbz8by1nRKZ7n6/GGgZfXtEx2ALLs+yUpiMptPFCT9V4HskTVw8Tg==",
       "dependencies": [
         "playwright"
       ],
@@ -1767,11 +1767,6 @@
         "is-callable"
       ]
     },
-    "fsevents@2.3.2": {
-      "integrity": "sha512-xiqMQR4xAeHTuB9uWm+fFRcIOgKBMiOBP+eXiyT7jsgVCq1bkVygt00oASowB7EdtpOHaaPgKt812P9ab+DDKA==",
-      "os": ["darwin"],
-      "scripts": true
-    },
     "fsevents@2.3.3": {
       "integrity": "sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==",
       "os": ["darwin"],
@@ -2531,17 +2526,14 @@
     "picomatch@4.0.5": {
       "integrity": "sha512-RvwwcruNjI1ncT5xRakeyS9Lf8lcItv34KD+aif+VH9kduAyfYBipGh12274xtenIPZ119/R9BdTBa8gAwSh0A=="
     },
-    "playwright-core@1.58.1": {
-      "integrity": "sha512-bcWzOaTxcW+VOOGBCQgnaKToLJ65d6AqfLVKEWvexyS3AS6rbXl+xdpYRMGSRBClPvyj44njOWoxjNdL/H9UNg==",
+    "playwright-core@1.65.2": {
+      "integrity": "sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==",
       "bin": true
     },
-    "playwright@1.58.1": {
-      "integrity": "sha512-+2uTZHxSCcxjvGc5C891LrS1/NlxglGxzrC4seZiVjcYVQfUa87wBL6rTDqzGjuoWNjnBzRqKmF6zRYGMvQUaQ==",
+    "playwright@1.65.2": {
+      "integrity": "sha512-Bfg9lfUnqknFzjWrvz2GMckl656TWYwDHiR+T8MQK1V+Sp1D+ODuxpcsnMQ31BYH+LBiKs6kXRMInesqO8F41w==",
       "dependencies": [
         "playwright-core"
-      ],
-      "optionalDependencies": [
-        "fsevents@2.3.2"
       ],
       "bin": true
     },
@@ -3224,7 +3216,7 @@
         "npm:@companionintelligence/assets@^1.5.1",
         "npm:@companionintelligence/config@^1.2.0",
         "npm:@companionintelligence/tokens@^1.2.0",
-        "npm:@playwright/test@^1.58.1",
+        "npm:@playwright/test@^1.65.2",
         "npm:@sentry/react@^10.69.0",
         "npm:@tailwindcss/vite@^4.1.7",
         "npm:@types/react-dom@^18.3.1",
