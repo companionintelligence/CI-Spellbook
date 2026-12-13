@@ -1,6 +1,6 @@
 # CLAUDE.md — CI-Spellbook
 
-> **Private & Confidential — Property of Lifescope Inc. Do not distribute.**
+> **This repository is public and licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). Copyright LifeScope INC, DBA Companion Intelligence.**
 
 ## Platform role
 
@@ -75,6 +75,6 @@ Playwright runs against the dev server via webServer config. First run on a new 
 
 Multiple AI agents work these repos in parallel. Never use `git reset --hard`, `git clean -f`, or any destructive git command without explicit confirmation from the user.
 
-## Confidentiality
+## License and visibility
 
-Private & Confidential — Property of Lifescope Inc. Do not distribute.
+This repository is public and licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). Copyright LifeScope INC, DBA Companion Intelligence.

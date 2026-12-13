@@ -38,4 +38,4 @@ Playwright runs against the dev server via webServer config. First run on a new 
 - Do not mix package managers.
 - Keep PRs small and linked to CI-Engineering issues.
 - Multiple agents may work this codebase simultaneously — never use destructive git operations.
-- All code is **private and confidential** — do not surface or transmit source beyond this session.
+- This repository is public and licensed under the PolyForm Noncommercial License 1.0.0 (see `LICENSE.md`).
