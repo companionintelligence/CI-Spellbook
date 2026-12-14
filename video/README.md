@@ -1,6 +1,6 @@
 # Spellbook — product video
 
-> **Private & Confidential — Property of Lifescope Inc. Do not distribute.**
+> **This repository is public and licensed under the [PolyForm Noncommercial License 1.0.0](../LICENSE.md). Copyright LifeScope INC, DBA Companion Intelligence.**
 
 Generates a **16:9 desktop cut** and a **9:16 mobile cut** of Spellbook's FTUE and major
 screens, from this repo's own UI. Both are produced from [`storyboard.json`](storyboard.json).

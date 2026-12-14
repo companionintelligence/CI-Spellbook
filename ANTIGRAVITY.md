@@ -30,4 +30,4 @@ npm test
 - Package manager: do not switch or mix.
 - Destructive git operations (`reset --hard`, `clean -f`) require explicit user confirmation.
 - Commits reference CI-Engineering issues.
-- All content is **private and confidential** — Property of Lifescope Inc.
+- This repository is public and licensed under the PolyForm Noncommercial License 1.0.0 (see `LICENSE.md`). Copyright LifeScope INC, DBA Companion Intelligence.

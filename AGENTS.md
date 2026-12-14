@@ -50,6 +50,6 @@ see the README's "Deno" section.
 - Commit messages: imperative mood, ≤ 72 chars.
 - Reference CI-Engineering issues in PRs (e.g. `Closes companionintelligence/CI-Engineering#32`).
 
-## Confidentiality
+## License and visibility
 
-Private & Confidential — Property of Lifescope Inc. Do not distribute.
+This repository is public and licensed under the PolyForm Noncommercial License 1.0.0 (see [`LICENSE.md`](LICENSE.md)). Copyright LifeScope INC, DBA Companion Intelligence.
