@@ -33,7 +33,7 @@
     "active": true,
     "targets": "all",
     "category": "Education",
-    "shortDescription": "Browse and save trusted AI resources",
+    "shortDescription": "Browse and search a curated catalog of local-AI and self-hosting tools",
     "macOS": {
       "minimumSystemVersion": "12.0"
     },
