@@ -1,10 +1,11 @@
 {
   "version": "5",
   "specifiers": {
-    "npm:@companionintelligence/assets@^1.5.1": "1.5.1_@companionintelligence+tokens@1.8.0",
-    "npm:@companionintelligence/config@1.8.0": "1.8.0_eslint@9.39.5_prettier@3.10.3_typescript@6.0.3",
-    "npm:@companionintelligence/fonts@1.0.0": "1.0.0_@companionintelligence+tokens@1.8.0",
-    "npm:@companionintelligence/tokens@1.8.0": "1.8.0",
+    "npm:@companionintelligence/assets@^1.5.1": "1.5.1_@companionintelligence+tokens@1.9.0",
+    "npm:@companionintelligence/config@1.9.0": "1.9.0_eslint@9.39.5_prettier@3.10.3_typescript@6.0.3",
+    "npm:@companionintelligence/fonts@1.0.0": "1.0.0_@companionintelligence+tokens@1.9.0",
+    "npm:@companionintelligence/icons@1.9.0": "1.9.0_react@18.3.1",
+    "npm:@companionintelligence/tokens@1.9.0": "1.9.0",
     "npm:@playwright/test@^1.65.2": "1.65.2",
     "npm:@sentry/react@^10.69.0": "10.69.0_react@18.3.1",
     "npm:@tailwindcss/vite@^4.1.7": "4.1.7_vite@5.4.19",
@@ -14,7 +15,6 @@
     "npm:classnames@^2.3.2": "2.5.1",
     "npm:highlight.js@^11.9.0": "11.11.1",
     "npm:jsdom@^30.0.1": "30.0.1",
-    "npm:lucide-react@0.469.0": "0.469.0_react@18.3.1",
     "npm:marked-highlight@^2.2.4": "2.2.4_marked@5.1.2",
     "npm:marked@^5.1.1": "5.1.2",
     "npm:minisearch@^7.2.0": "7.2.0",
@@ -193,15 +193,15 @@
       ],
       "bin": true
     },
-    "@companionintelligence/assets@1.5.1_@companionintelligence+tokens@1.8.0": {
+    "@companionintelligence/assets@1.5.1_@companionintelligence+tokens@1.9.0": {
       "integrity": "sha512-3ZEFxx9v4wnZZ+YhJMZrf0MqmYmYKKctOVc1wBUirsLtlFH3toWjuHgf9AbmytTL4F57tuBzSrHXTooLpQruWg==",
       "dependencies": [
         "@companionintelligence/tokens"
       ],
       "tarball": "https://npm.pkg.github.com/download/@companionintelligence/assets/1.5.1/2d6873e132387177fba48b5d8469cb9aae2b4e20"
     },
-    "@companionintelligence/config@1.8.0_eslint@9.39.5_prettier@3.10.3_typescript@6.0.3": {
-      "integrity": "sha512-g2pkYeSM9XnIFEiYJHfKND6FLfxTY32xqeFkngdaXSK39RqyCUjmqRN1QdIyfGQCibCAAfPsq0v5s05lI4oZig==",
+    "@companionintelligence/config@1.9.0_eslint@9.39.5_prettier@3.10.3_typescript@6.0.3": {
+      "integrity": "sha512-9RaA1JuZURYNCl9nTF2wVBcAS4Wo0YneAvPtoeDWplmsbVlx68PYgMDa27rD85AECuoghZBduOR1FQiLiakf9w==",
       "dependencies": [
         "@companionintelligence/content",
         "@companionintelligence/tokens",
@@ -216,22 +216,31 @@
         "typescript-eslint"
       ],
       "bin": true,
-      "tarball": "https://npm.pkg.github.com/download/@companionintelligence/config/1.8.0/18fc8d80cb50a669a07c3437bd1fdfe94bbefc13"
+      "tarball": "https://npm.pkg.github.com/download/@companionintelligence/config/1.9.0/444305c94c9ed4406209f2746014148fd4732136"
     },
     "@companionintelligence/content@1.6.0": {
       "integrity": "sha512-UKdQ3UZC8jvQWfXAZ2ndCjxltYdX2Q0UTNTEr9nI9aaVms6PbcvlMxyt/8YssunCH33mDaQlI6U7CmmPcr2RLw==",
       "tarball": "https://npm.pkg.github.com/download/@companionintelligence/content/1.6.0/5475884dba33e79137ea5899beb95b68e0c243e6"
     },
-    "@companionintelligence/fonts@1.0.0_@companionintelligence+tokens@1.8.0": {
+    "@companionintelligence/fonts@1.0.0_@companionintelligence+tokens@1.9.0": {
       "integrity": "sha512-YVBMxSNLG/c7rTqb10gO61sfZEXnsPhLjKbKd/HdA7PhPtxiKr7yOi8IMrBLUQlzp9IVi+yD0uWPizzpGFKIIA==",
       "dependencies": [
         "@companionintelligence/tokens"
       ],
       "tarball": "https://npm.pkg.github.com/download/@companionintelligence/fonts/1.0.0/c4b4eed6b0972346eab1ee80ade30112291c4d03"
     },
-    "@companionintelligence/tokens@1.8.0": {
-      "integrity": "sha512-wjEugXlo0ZHa6wF4QMfeLcRykEIrenxKIahrvDxGu102vj80T5K3gHZpWReediqkFHpJVpZUSYyFIo5vThyCFA==",
-      "tarball": "https://npm.pkg.github.com/download/@companionintelligence/tokens/1.8.0/91a232954c950c03c223e2a81af743de5f8c7ef3"
+    "@companionintelligence/icons@1.9.0_react@18.3.1": {
+      "integrity": "sha512-bV0ZT25pMcRc3qFkWFFZARFTcAyht0lvF05rLktPqz/3Q72edInwYT9UNjMFEmBGCTudwZzH2u1/IW/wmtsoYg==",
+      "dependencies": [
+        "@companionintelligence/tokens",
+        "lucide-react",
+        "react"
+      ],
+      "tarball": "https://npm.pkg.github.com/download/@companionintelligence/icons/1.9.0/e905341e44dea6e597949576a9f8b44e35ae3feb"
+    },
+    "@companionintelligence/tokens@1.9.0": {
+      "integrity": "sha512-N4mZJS8RTz3kbalrC8tHrrZHWhas8UnWjHTCsMw8d1/vwodbXrZymIvmspEqnh0To0Vqr503YqfnytvTnBxpsw==",
+      "tarball": "https://npm.pkg.github.com/download/@companionintelligence/tokens/1.9.0/674f0f07aeb12ad535addce3c4e1bf94f830247e"
     },
     "@csstools/color-helpers@6.1.0": {
       "integrity": "sha512-064IFJdjTfUqnjpCVpMOdbr8FLQBhinbZj6yRv2An2E41O/pLEXqfFRWqGq/SxlE5PEUYTlvWsG2r8MswAVvkg=="
@@ -3251,9 +3260,10 @@
     "packageJson": {
       "dependencies": [
         "npm:@companionintelligence/assets@^1.5.1",
-        "npm:@companionintelligence/config@1.8.0",
+        "npm:@companionintelligence/config@1.9.0",
         "npm:@companionintelligence/fonts@1.0.0",
-        "npm:@companionintelligence/tokens@1.8.0",
+        "npm:@companionintelligence/icons@1.9.0",
+        "npm:@companionintelligence/tokens@1.9.0",
         "npm:@playwright/test@^1.65.2",
         "npm:@sentry/react@^10.69.0",
         "npm:@tailwindcss/vite@^4.1.7",
@@ -3263,7 +3273,6 @@
         "npm:classnames@^2.3.2",
         "npm:highlight.js@^11.9.0",
         "npm:jsdom@^30.0.1",
-        "npm:lucide-react@0.469.0",
         "npm:marked-highlight@^2.2.4",
         "npm:marked@^5.1.1",
         "npm:minisearch@^7.2.0",

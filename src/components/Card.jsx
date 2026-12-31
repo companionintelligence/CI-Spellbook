@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import classNames from 'classnames';
-import { ArrowRight, X } from 'lucide-react';
+import { ArrowRight, X } from '@companionintelligence/icons';
 import useShelf from '../hooks/useShelf';
 import { prepareCardBody } from '../lib/cardContent';
 

@@ -21,14 +21,14 @@
 
 .lucide {
   flex-shrink: 0;
-  width: var(--ci-icon-size, 1rem);
-  height: var(--ci-icon-size, 1rem);
+  width: var(--ci-icon-size);
+  height: var(--ci-icon-size);
 }
 
 #cards-container {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(21rem, 100%), 1fr));
-  gap: var(--ci-section-gap, var(--grid-gutter));
+  gap: var(--ci-section-gap);
   align-items: stretch;
 }
 
@@ -212,7 +212,7 @@ main:focus { outline: none; }
 .topnav-link {
   display: inline-flex;
   align-items: center;
-  gap: var(--ci-icon-gap, 0.5rem);
+  gap: var(--ci-icon-gap);
   padding: 0.5rem 0.5rem;
   font-weight: 600;
   text-decoration: none;
@@ -233,7 +233,7 @@ main:focus { outline: none; }
   align-items: center;
   justify-content: center;
   min-height: 2.75rem;
-  gap: var(--ci-icon-gap, 0.5rem);
+  gap: var(--ci-icon-gap);
   padding: 0.5rem 1rem;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
@@ -279,7 +279,7 @@ main:focus { outline: none; }
 .hero {
   display: grid;
   align-items: center;
-  gap: var(--ci-section-gap, var(--grid-gutter));
+  gap: var(--ci-section-gap);
   padding-block: clamp(1.5rem, 3.5vw, 3rem);
 }
 
@@ -350,7 +350,7 @@ main:focus { outline: none; }
 .catalog-count {
   display: flex;
   align-items: center;
-  gap: var(--ci-icon-gap, 0.5rem);
+  gap: var(--ci-icon-gap);
   font-size: 0.875rem;
   color: var(--muted-foreground);
 }
@@ -466,7 +466,7 @@ main:focus { outline: none; }
   align-items: center;
   justify-content: space-between;
   gap: 1rem 2rem;
-  padding: var(--ci-panel-padding, var(--grid-gutter));
+  padding: var(--ci-panel-padding);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-lg);
   background: var(--card);
@@ -565,7 +565,7 @@ main:focus { outline: none; }
 .card-front,
 .shelf-content,
 .no-results-panel {
-  padding: var(--ci-panel-padding, var(--grid-gutter));
+  padding: var(--ci-panel-padding);
 }
 
 .shelf-error { color: var(--destructive); }
@@ -634,8 +634,8 @@ main:focus { outline: none; }
 .shelf-icon,
 .search-snippet-header svg,
 .no-results-head svg {
-  width: var(--ci-icon-size-lg, 1.25rem);
-  height: var(--ci-icon-size-lg, 1.25rem);
+  width: var(--ci-icon-size-lg);
+  height: var(--ci-icon-size-lg);
   color: var(--primary);
 }
 
@@ -670,7 +670,7 @@ main:focus { outline: none; }
 .card-front-cue {
   display: inline-flex;
   align-items: center;
-  gap: var(--ci-icon-gap, 0.5rem);
+  gap: var(--ci-icon-gap);
   margin-top: auto;
   padding-top: 0.5rem;
   font-weight: 600;
@@ -817,7 +817,7 @@ main:focus { outline: none; }
 .search-snippet-header h2 {
   display: flex;
   align-items: center;
-  gap: var(--ci-icon-gap, 0.5rem);
+  gap: var(--ci-icon-gap);
 }
 
 .search-snippet {

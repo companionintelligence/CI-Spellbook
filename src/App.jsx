@@ -3,7 +3,7 @@ import {
   Activity, BookOpen, Bot, CircuitBoard, CodeXml, Cpu, Database, Download, Gamepad2, Globe,
   House, Library, LockKeyhole, MessagesSquare, Monitor, NotebookPen, Palette, PanelsTopLeft,
   Plug, Search, SearchX, Workflow, X
-} from 'lucide-react';
+} from '@companionintelligence/icons';
 import Card from './components/Card';
 import MiniSearch from 'minisearch';
 import { loadShelf } from './lib/shelves';

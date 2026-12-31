@@ -33,27 +33,24 @@ table is what the repo needs them to be, to be checked in the dashboard:
 | `NODE_AUTH_TOKEN` | a GitHub token that can read GitHub Packages | dashboard, **Variables and Secrets**, for production **and** preview |
 | `GA_MEASUREMENT_ID` | optional: a GA4 measurement ID (`G-XXXXXXXX`), as a plain variable. Unset means no analytics | dashboard, **Variables**; see [Google Analytics](#google-analytics-opt-in) |
 
-### `NODE_AUTH_TOKEN` is required, and its absence breaks every deploy
+### GitHub Packages authentication for Pages
 
-`package.json` depends on three **private** packages, `@companionintelligence/tokens`,
-`config` and `assets` (the canon design layer from CI-Common). `.npmrc` points that
+`package.json` depends on **private** CI-Common packages for tokens, icons,
+fonts, design checks and brand assets. `.npmrc` points that
 scope at `npm.pkg.github.com` and reads the credential from `${NODE_AUTH_TOKEN}`.
-Without it, `npm ci` fails with `E401` on `@companionintelligence/tokens`
-(reproduced from a clean clone with no token; with a token, install, build, lint and
-tests all pass). The Pages build log itself is behind the dashboard login, so that
-is the inferred cause, not a log line.
+A missing or invalid credential makes `npm ci` fail with `E401` before the
+application build starts. Check both environments separately. A successful
+install on a developer machine only confirms access for that local credential.
 
-That is what happened after #68 (2026-09-11) added those packages: every
-production deploy from then until 2026-10-30 failed, and the live site stayed on the last
-build that succeeded (commit `3609c19`, 2026-08-13).
+After #68 added the private packages on 2026-09-11, production deploys failed
+until 2026-10-30. The live site stayed on the last successful build
+(commit `3609c19`, 2026-08-13).
 
-**Status (2026-10-30): fixed for production.** `NODE_AUTH_TOKEN` is set as a secret on the
-Pages project's **Production** environment and the failed build of `7cb8c0b` was retried:
-`npm ci` installed 414 packages, the build passed and `magic.ci.computer` now serves the
-current `main` (the canon rebrand, the header, the new headline). The token is a *classic*
-GitHub token named `cloudflare-pages-spellbook` (scope `read:packages` only, no expiry),
-created by `mrhegemon`. The **Preview** environment has no secret yet, so preview
-deployments of other branches still fail at `npm ci` until one is added.
+On 2026-10-30, adding `NODE_AUTH_TOKEN` to **Production** unblocked the
+build of `7cb8c0b`. On 2026-12-31, both **Production** and **Preview** listed
+the secret, but package installation failed with `E401` in both environments.
+If this recurs, verify that the credential still grants access to all required
+packages and rotate it if needed.
 
 To check or change it without the dashboard (secret values are never shown, only names):
 
@@ -70,7 +67,7 @@ does not accept fine-grained tokens.
 
 To set it up from scratch: in the Pages project, add `NODE_AUTH_TOKEN` as a **secret**
 (production and preview) holding a classic GitHub token with `read:packages` for the
-`companionintelligence` org, then retry the latest deployment. (Making the three
+`companionintelligence` org, then retry the latest deployment. (Making the
 packages public, or consuming CI-Common's `ci-brand-<v>.tar.gz` release bundle
 instead, would remove the need for a token; that is a CI-Common decision.)
 
