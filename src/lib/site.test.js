@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { CROSS_LINKS, checkSource, checkWorkerBuild, isKillSwitch, precacheFingerprint } from '../../scripts/assert-site.mjs';
 import * as site from './site.js';
+import { darkTokens } from '@companionintelligence/tokens';
 
 // The static copies of the site's links and copy (index.html, 404.html, public/*)
 // against src/lib/site.js, and proof that the check fails when they drift. The
@@ -26,6 +27,18 @@ describe('the cross-links every Companion site carries', () => {
 });
 
 describe('checkSource on this repository', () => {
+  it('uses the shared background in the browser, installed app and offline shell', () => {
+    for (const name of ['index.html', '404.html', 'public/offline/index.html']) {
+      expect(readFileSync(join(ROOT, name), 'utf8')).toContain(`name="theme-color" content="${darkTokens.background.hex}"`);
+    }
+    const manifest = JSON.parse(readFileSync(join(ROOT, 'public/site.webmanifest'), 'utf8'));
+    expect(manifest.background_color).toBe(darkTokens.background.hex);
+    const offline = readFileSync(join(ROOT, 'public/offline/offline.css'), 'utf8');
+    for (const role of ['background', 'foreground', 'primary', 'primary-foreground']) {
+      expect(offline).toContain(darkTokens[role].hex);
+    }
+  });
+
   it('finds nothing wrong', () => {
     expect(checkSource(ROOT)).toEqual([]);
   });
@@ -185,7 +198,7 @@ describe('checkSource notices an app that can no longer be installed', () => {
   });
 
   it('a manifest theme colour that the page does not share', () => {
-    expect(withEdit('public/site.webmanifest', (h) => h.replace('"theme_color": "#071533"', '"theme_color": "#000000"'))).toContain(
+    expect(withEdit('public/site.webmanifest', (h) => h.replace(`"theme_color": "${darkTokens.background.hex}"`, '"theme_color": "#000000"'))).toContain(
       'theme_color #000000 differs from the page'
     );
   });

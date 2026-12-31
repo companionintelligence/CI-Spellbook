@@ -12,35 +12,30 @@
    the one source). This is a dark-only surface: <html class="dark"> selects the .dark block. */
 @import "@companionintelligence/tokens/tokens.css";
 
-/* ===========================================
-   CARD ANIMATION SYSTEM - Simplified & Clean
-   =========================================== */
+@import "@companionintelligence/fonts/manrope.css";
 
-/* Base container - flexbox grid for cards */
-#cards-container {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 1.5rem;
-  padding: 1rem;
-  max-width: 1600px;
-  margin: 0 auto;
+.page-width {
+  width: min(80rem, calc(100% - 2 * var(--grid-margin)));
+  margin-inline: auto;
 }
 
-/* Base card styles - stays in document flow */
+.lucide {
+  flex-shrink: 0;
+  width: var(--ci-icon-size);
+  height: var(--ci-icon-size);
+}
+
+#cards-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(21rem, 100%), 1fr));
+  gap: var(--ci-section-gap);
+  align-items: stretch;
+}
+
 .group {
   position: relative;
-  width: calc(50% - 1rem);
-  max-width: 550px;
-  min-width: 280px;
-  /* 38rem was sized for a face holding nothing but a centred title. Now that
-     the face carries a count and example names, the extra 12rem is dead
-     space that pushed the third row of shelves off every screenshot. */
-  height: 26rem;
-  transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-  z-index: 1;
-  flex-shrink: 0;
+  min-width: 0;
+  scroll-margin-top: 1rem;
 }
 
 /* Card inner - handles the 3D flip */
@@ -48,6 +43,10 @@
   position: relative;
   width: 100%;
   height: 100%;
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  color: var(--card-foreground);
+  box-shadow: var(--shadow-sm);
   transform-style: preserve-3d;
   transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -58,7 +57,7 @@
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-lg);
   overflow: hidden;
 }
 
@@ -70,16 +69,9 @@
    EXPANDED STATE - Card grows, pushes others
    =========================================== */
 
-/* When card is expanded - it grows in place */
 .group.expanded {
-  width: 100%;
-  max-width: 1200px;
-  height: auto;
-  min-height: 38rem;
+  grid-column: 1 / -1;
   z-index: 100;
-  margin: 0 auto;
-  /* Center expanded card and let others flow below */
-  flex-basis: 100%;
 }
 
 /* Flip the card when expanded */
@@ -98,28 +90,15 @@
 }
 
 /* Hide front when flipped */
-.group.expanded .card-front {
+.group.expanded .card-front,
+.group.search-result .card-front {
+  position: absolute;
   visibility: hidden;
 }
 
 /* Content container in expanded card */
 .group.expanded .card-back > .relative {
   min-height: 38rem;
-}
-
-/* Other cards dim slightly when one is expanded */
-.group:not(.expanded) {
-  transition: all 0.4s ease;
-}
-
-#cards-container:has(.group.expanded) .group:not(.expanded) {
-  opacity: 0.6;
-  transform: scale(0.98);
-}
-
-#cards-container:has(.group.expanded) .group:not(.expanded):hover {
-  opacity: 0.8;
-  transform: scale(1);
 }
 
 /* ===========================================
@@ -131,18 +110,16 @@
   top: 1rem;
   right: 1rem;
   z-index: 200;
-  background: rgba(30, 41, 59, 0.9);
-  border: none;
-  border-radius: 50%;
-  padding: 0.5rem;
+  background: var(--ci-control-bg);
+  color: var(--foreground);
+  border: 1px solid var(--input);
+  border-radius: var(--radius-md);
+  padding: 0.75rem;
   cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 .fullscreen-close-btn:hover {
-  background: rgba(51, 65, 85, 1);
-  transform: scale(1.1);
+  background: var(--ci-control-bg-hover);
 }
 
 /* ===========================================
@@ -151,11 +128,10 @@
 
 html { color-scheme: dark; }
 
-/* The gradient used to be an inline style on <body>. It lives here so the page's
-   CSP (public/_headers) does not need 'unsafe-inline' for styles. */
 body {
-  background-color: #071533;
-  background-image: linear-gradient(135deg, #071533 0%, #34344e 50%, #244859 100%);
+  font-family: var(--font-sans);
+  background: var(--background);
+  color: var(--foreground);
 }
 
 .skip-link {
@@ -193,7 +169,8 @@ main:focus { outline: none; }
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem 1rem;
-  padding-block: 0.75rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--hairline);
 }
 
 /* The way back to ci.computer: the mark, then the name it stands for. */
@@ -233,6 +210,9 @@ main:focus { outline: none; }
 }
 
 .topnav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ci-icon-gap);
   padding: 0.5rem 0.5rem;
   font-weight: 600;
   text-decoration: none;
@@ -253,9 +233,10 @@ main:focus { outline: none; }
   align-items: center;
   justify-content: center;
   min-height: 2.75rem;
-  padding: 0.5rem 1.1rem;
-  border: 1px solid var(--primary);
-  border-radius: var(--radius-lg);
+  gap: var(--ci-icon-gap);
+  padding: 0.5rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
   font-size: 0.9rem;
   font-weight: 700;
   line-height: 1.2;
@@ -269,14 +250,15 @@ main:focus { outline: none; }
   color: var(--primary-foreground);
 }
 
-.cta-primary:hover { background: color-mix(in srgb, var(--primary) 78%, white); }
+.cta-primary:hover { background: var(--button-primary-hover); }
 
 .cta-secondary {
-  background: color-mix(in srgb, var(--primary) 8%, transparent);
-  color: var(--primary);
+  background: var(--ci-control-bg);
+  border-color: var(--input);
+  color: var(--foreground);
 }
 
-.cta-secondary:hover { background: color-mix(in srgb, var(--primary) 20%, transparent); }
+.cta-secondary:hover { background: var(--ci-control-bg-hover); }
 
 .brand-link:focus-visible,
 .topnav-link:focus-visible,
@@ -295,37 +277,45 @@ main:focus { outline: none; }
 /* ---- hero: what this is, and the search that is the page's main action ---- */
 
 .hero {
-  max-width: 46rem;
-  margin: 0 auto;
-  padding: 0.75rem 0 1.5rem;
-  text-align: center;
+  display: grid;
+  align-items: center;
+  gap: var(--ci-section-gap);
+  padding-block: clamp(1.5rem, 3.5vw, 3rem);
+}
+
+@media (min-width: 1050px) {
+  .hero {
+    grid-template-columns: 1.5fr 1fr;
+    gap: 5%;
+  }
 }
 
 .hero-title {
-  color: var(--foreground);
-  font-size: clamp(1.6rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.15;
+  max-width: 32ch;
+  font-size: var(--type-title);
+  font-weight: 600;
+  letter-spacing: var(--type-title-tracking);
+  line-height: var(--type-title-leading);
   text-wrap: balance;
 }
 
 .hero-lede {
-  margin: 0.75rem auto 0;
-  max-width: 40rem;
-  color: var(--ci-text-soft);
-  font-size: 1.02rem;
+  margin-top: 0.75rem;
+  max-width: 42rem;
+  color: var(--muted-foreground);
   line-height: 1.55;
   text-wrap: pretty;
 }
 
 .app-search {
-  margin-top: 1.25rem;
-  text-align: left;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .app-search-input {
-  background: color-mix(in srgb, var(--card) 85%, transparent);
-  border: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
+  background: var(--ci-control-bg);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--input);
   color: var(--foreground);
 }
 
@@ -352,23 +342,35 @@ main:focus { outline: none; }
 .app-search-button:hover { color: var(--foreground); }
 
 /* One line tall whether or not there is a note in it (see App.jsx). */
-.app-search-slot { min-height: 1.75rem; }
+.app-search-slot {
+  min-height: 1.75rem;
+  padding-top: 0.5rem;
+}
+
+.catalog-count {
+  display: flex;
+  align-items: center;
+  gap: var(--ci-icon-gap);
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+.catalog-count svg { color: var(--primary); }
 
 .app-search-note {
-  margin-top: 0.5rem;
   color: var(--primary);
   font-size: 0.8rem;
 }
 
 .app-search-note.is-error { color: var(--destructive); }
 
-@media (max-width: 640px) {
-  .topbar { padding-top: 0.6rem; padding-bottom: 0.4rem; }
+@media (max-width: 900px) {
+  .topbar { padding-block: 0.75rem; }
 
   /* Row one: the brand, with Docs at the far end. Row two: the two calls to
      action, side by side, full width. */
   .topnav {
     display: grid;
+    align-items: stretch;
     grid-template-columns: 1fr 1fr;
     width: 100%;
     gap: 0.5rem;
@@ -376,7 +378,7 @@ main:focus { outline: none; }
 
   .topnav-link {
     position: absolute;
-    top: 1.05rem;
+    top: 0.75rem;
     right: 0;
     padding: 0.25rem 0;
   }
@@ -386,10 +388,15 @@ main:focus { outline: none; }
     font-size: 0.85rem;
   }
 
-  .brand-link { font-size: 1rem; }
-  .brand-mark { width: 2.25rem; height: 2.25rem; }
-  .hero { padding-top: 0.25rem; padding-bottom: 1rem; }
+  .brand-link { font-size: clamp(0.8rem, 4vw, 1rem); gap: 0.3rem; }
+  .brand-mark { width: 2rem; height: 2rem; }
   .hero-lede { font-size: 0.95rem; }
+}
+
+@media (max-width: 370px) {
+  .topnav .cta { font-size: 0.8rem; }
+  .topnav .cta svg { display: none; }
+  .topnav-link { font-size: 0.85rem; gap: 0.25rem; }
 }
 
 /* ---- no-JS fallback (index.html <noscript>) and the 404 page ---- */
@@ -450,7 +457,7 @@ main:focus { outline: none; }
 .site-footer {
   margin-top: 2rem;
   padding: 2rem 0 2.5rem;
-  border-top: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
+  border-top: 1px solid var(--hairline);
 }
 
 .cta-band {
@@ -459,10 +466,10 @@ main:focus { outline: none; }
   align-items: center;
   justify-content: space-between;
   gap: 1rem 2rem;
-  padding: 1.25rem 1.5rem;
-  border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
-  border-radius: var(--radius-xl);
-  background: color-mix(in srgb, var(--card) 70%, transparent);
+  padding: var(--ci-panel-padding);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  background: var(--card);
 }
 
 .cta-band h2 {
@@ -513,7 +520,6 @@ main:focus { outline: none; }
 .footer-legal a { text-decoration: underline; }
 
 @media (max-width: 640px) {
-  .cta-band { padding: 1rem; }
   .cta-band-actions { width: 100%; }
   .cta-band-actions .cta { flex: 1 1 11rem; }
 }
@@ -522,9 +528,7 @@ main:focus { outline: none; }
    CARD FACES: ART, RING, TITLE BUTTON
    =========================================== */
 
-/* The shelf art is an <img>, not a CSS background, so the browser can load it
-   lazily (Card.jsx). It fills the face exactly as `background-size: cover` did;
-   the flat colour on the face shows until the picture arrives. */
+/* Native lazy loading keeps offscreen shelf art out of the initial request. */
 .card-art {
   position: absolute;
   inset: 0;
@@ -536,24 +540,39 @@ main:focus { outline: none; }
   user-select: none;
 }
 
-/* Hover and keyboard focus used to fade in a bright overlay of the shelf's colour
-   under the white text, which dropped the title, count and chips to 1.6-3.7:1 on
-   13 of 16 shelves. The dark overlay stays as the thing text is measured against;
-   the shelf's colour now arrives as an edge ring and an inner glow, which sit at
-   the card's border and never behind the words. `--shelf-hover` is the
-   "r, g, b" triple Card.jsx sets on each card. */
-.card-ring {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
-  box-shadow:
-    inset 0 0 0 3px rgb(var(--shelf-hover)),
-    inset 0 0 48px rgba(var(--shelf-hover), 0.4);
+/* Preserve each shelf's illustration without changing its text colors. */
+.card-front .card-art {
+  opacity: 0.15;
+  mask-image: linear-gradient(125deg, transparent 5%, currentColor);
 }
 
-.group:not(.expanded):hover .card-ring,
-.group:not(.expanded):focus-within .card-ring {
-  opacity: 1;
+.card-front,
+.card-back {
+  border: 1px solid var(--hairline);
+  background: var(--card);
+}
+
+.card-front {
+  position: relative;
+  height: 100%;
+  transition: border-color 0.2s;
+}
+.card-front:hover,
+.card-front:focus-within {
+  border-color: var(--primary);
+}
+
+.card-front,
+.shelf-content,
+.no-results-panel {
+  padding: var(--ci-panel-padding);
+}
+
+.shelf-error { color: var(--destructive); }
+
+.group.expanded .markdown-body > :first-child {
+  margin-top: 0;
+  padding-right: 3.5rem;
 }
 
 /* The control a keyboard or a screen reader reaches: the title itself, as a
@@ -572,7 +591,7 @@ main:focus { outline: none; }
 .card-open-btn:focus-visible {
   outline: 3px solid var(--ring);
   outline-offset: 6px;
-  border-radius: 0.375rem;
+  border-radius: var(--radius-sm);
 }
 
 /* A closed shelf's back face is behind the front one, but backface-visibility
@@ -598,56 +617,65 @@ main:focus { outline: none; }
 .card-front-body {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.6rem;
-  max-width: 26rem;
+  align-items: start;
+  gap: 0.75rem;
+  height: 100%;
+  min-height: 14rem;
 }
 
-.card-front-count {
-  font-size: 0.82rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: rgba(226, 232, 240, 0.85);
+.card-front-body h2,
+.search-snippet-header h2 {
+  font-size: var(--type-card-title);
+  font-weight: var(--type-card-title-weight);
+  line-height: var(--type-card-title-leading);
+  text-wrap: balance;
+}
+
+.shelf-icon,
+.search-snippet-header svg,
+.no-results-head svg {
+  width: var(--ci-icon-size-lg);
+  height: var(--ci-icon-size-lg);
+  color: var(--primary);
+}
+
+.card-front-meta { width: 100%; }
+
+.card-front-count,
+.card-front-cue {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
 }
 
 .card-front-examples {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.35rem;
+  gap: 0.375rem;
   list-style: none;
-  margin: 0;
+  margin-top: 0.75rem;
   padding: 0;
 }
 
 .card-front-examples li {
-  font-size: 0.78rem;
-  line-height: 1.2;
-  color: #e2e8f0;
-  background: rgba(15, 23, 42, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
-  padding: 0.2rem 0.6rem;
-  white-space: nowrap;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  background: var(--muted);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  padding: 0.2rem 0.5rem;
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .card-front-cue {
-  margin-top: 0.15rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  /* Measured off the committed frames, not guessed: at 0.65 this cue rendered
-     4.34:1 on the orange Self-Hosting card, 4.57 on the purple one and 4.86 on
-     the red — i.e. it failed AA on the brightest card in the shelf and only
-     scraped it on the rest. The card backgrounds are photographs, so the cue
-     has to clear the brightest of them. 0.80 puts the worst case at 5.65:1. */
-  color: rgba(226, 232, 240, 0.80);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ci-icon-gap);
+  margin-top: auto;
+  padding-top: 0.5rem;
+  font-weight: 600;
+  color: var(--primary);
 }
-
-.group:not(.expanded):hover .card-front-cue { color: #ffffff; }
 
 /* ===========================================
    NO RESULTS — the shelf directory
@@ -658,20 +686,22 @@ main:focus { outline: none; }
 
 .no-results-panel {
   width: 100%;
-  max-width: 62rem;
-  border-radius: 0.75rem;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(52, 52, 78, 0.55);
-  color: #d2f6ff;
-  padding: 2rem;
+  grid-column: 1 / -1;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--hairline);
+  background: var(--card);
+  color: var(--card-foreground);
+  overflow-wrap: anywhere;
 }
 
 .no-results-head {
   text-align: center;
   padding-bottom: 1.5rem;
   margin-bottom: 1.5rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid var(--hairline);
 }
+
+.no-results-head svg { margin: 0 auto 0.5rem; }
 
 .no-results-title {
   font-size: 1.25rem;
@@ -684,19 +714,19 @@ main:focus { outline: none; }
 }
 
 .no-results-didyoumean {
-  color: #82ffff;
+  color: var(--primary);
   font-weight: 600;
-  border-bottom: 1px solid rgba(130, 255, 255, 0.5);
+  border-bottom: 1px solid currentColor;
   cursor: pointer;
 }
 
-.no-results-didyoumean:hover { color: #ffffff; }
+.no-results-didyoumean:hover { color: var(--foreground); }
 
 .no-results-browse {
   font-size: 0.8rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  opacity: 0.7;
+  color: var(--muted-foreground);
   margin-bottom: 0.85rem;
 }
 
@@ -718,33 +748,35 @@ main:focus { outline: none; }
   height: 100%;
   text-align: left;
   padding: 0.6rem 0.85rem;
-  border-radius: 0.5rem;
-  border-left: 3px solid currentColor;
-  background: rgba(15, 23, 42, 0.4);
-  color: #e2e8f0;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--hairline);
+  background: var(--ci-control-bg);
+  color: var(--foreground);
   cursor: pointer;
   transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .no-results-shelf:hover {
-  background: rgba(15, 23, 42, 0.7);
+  background: var(--ci-control-bg-hover);
   transform: translateX(2px);
 }
 
+.no-results-shelf svg { color: var(--primary); }
+
 .no-results-shelf-name {
+  flex: 1;
   font-size: 0.9rem;
   line-height: 1.3;
 }
 
 .no-results-shelf-count {
   font-size: 0.78rem;
-  opacity: 0.65;
+  color: var(--muted-foreground);
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 640px) {
-  .no-results-panel { padding: 1.25rem; }
   .no-results-shelves { grid-template-columns: 1fr; }
 }
 
@@ -761,9 +793,6 @@ main:focus { outline: none; }
   transform: rotateY(180deg);
 }
 
-.group.search-result .card-front {
-  visibility: hidden;
-}
 
 /* A result is a list item, not a fixed tile: pinning it to the grid height
    meant the last snippet line was sliced in half by the card's own bottom
@@ -775,7 +804,7 @@ main:focus { outline: none; }
 }
 
 .group.search-result .card-inner {
-  height: auto;
+  height: 100%;
   min-height: 16rem;
 }
 
@@ -785,7 +814,14 @@ main:focus { outline: none; }
   min-height: 100%;
 }
 
+.search-snippet-header h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--ci-icon-gap);
+}
+
 .search-snippet {
+  overflow-wrap: anywhere;
   width: 100%;
 }
 
@@ -796,13 +832,13 @@ main:focus { outline: none; }
 .search-snippet-subtitle {
   font-size: 0.85rem;
   margin-top: 0.25rem;
-  color: rgba(226, 232, 240, 0.9);
+  color: var(--muted-foreground);
 }
 
 .search-snippet-body {
   font-size: 0.9rem;
   line-height: 1.6;
-  color: #e2e8f0;
+  color: var(--foreground);
   padding-right: 0.25rem;
 }
 
@@ -821,14 +857,14 @@ main:focus { outline: none; }
 }
 
 .search-snippet-body mark {
-  background: rgba(96, 165, 250, 0.35);
-  color: #e2e8f0;
+  background: color-mix(in srgb, var(--primary) 20%, transparent);
+  color: var(--foreground);
   padding: 0.05em 0.15em;
   border-radius: 0.25rem;
 }
 
 .markdown-body {
-  color: #e2e8f0;
+  color: var(--foreground);
   line-height: 1.7;
   font-size: 0.9rem;
   overflow-wrap: break-word;
@@ -840,7 +876,7 @@ main:focus { outline: none; }
 .markdown-body h4,
 .markdown-body h5,
 .markdown-body h6 {
-  color: #f1f5f9;
+  color: var(--foreground);
   margin-top: 1.5rem;
   margin-bottom: 0.75rem;
   font-weight: 600;
@@ -855,19 +891,13 @@ main:focus { outline: none; }
 }
 
 .markdown-body a {
-  /* Was #60a5fa, a generic blue. Two problems, one of them measured: on the
-     BLUE MCP card it rendered 3.70:1 (3.01:1 against the card art's brightest
-     decile) — blue text on a blue photograph — and it is not a Companion
-     Intelligence colour. The canonical light teal clears 4.5:1 on every card
-     in the shelf: 8.48:1 on the purple AI Agents card, 5.89:1 on the MCP blue,
-     4.79:1 against that card's brightest patch. */
-  color: var(--primary); /* the canon dark primary (sage #c5e8dc); #abd4d8 was retired at tokens v0.3.0 */
+  color: var(--link);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .markdown-body a:hover {
-  color: #d7ecee;
+  color: var(--foreground);
 }
 
 .markdown-body ul,
@@ -881,20 +911,20 @@ main:focus { outline: none; }
 }
 
 .markdown-body code {
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--background);
   padding: 0.2em 0.4em;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   font-size: 0.85em;
   font-family: 'JetBrains Mono', 'Fira Code', monospace;
 }
 
 .markdown-body pre {
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--background);
   padding: 1rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   overflow-x: auto;
   margin: 1rem 0;
-  border-left: 3px solid rgba(96, 165, 250, 0.5);
+  border-left: 3px solid var(--primary);
 }
 
 .markdown-body pre code {
@@ -909,8 +939,8 @@ main:focus { outline: none; }
   border-collapse: collapse;
   margin: 1rem 0;
   font-size: 0.85rem;
-  background: rgba(255, 255, 255, 0.03);
-  border-radius: 8px;
+  background: var(--card);
+  border-radius: var(--radius-md);
   overflow: hidden;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
@@ -920,28 +950,28 @@ main:focus { outline: none; }
 .markdown-body td {
   padding: 0.75rem;
   text-align: left;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--hairline);
   vertical-align: top;
   min-width: 8rem;
 }
 
 .markdown-body th {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--muted);
   font-weight: 600;
 }
 
 .markdown-body img {
   max-width: 100%;
   height: auto;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   margin: 1rem 0;
 }
 
 .markdown-body blockquote {
-  border-left: 4px solid rgba(171, 212, 216, 0.5);
+  border-left: 4px solid var(--primary);
   padding-left: 1rem;
   margin: 1rem 0;
-  color: #94a3b8;
+  color: var(--muted-foreground);
   font-style: italic;
 }
 
@@ -950,17 +980,6 @@ main:focus { outline: none; }
    =========================================== */
 
 @media (max-width: 768px) {
-  #cards-container {
-    gap: 1rem;
-    padding: 0.75rem;
-  }
-  
-  .group {
-    width: 100%;
-    max-width: none;
-    height: 24rem;
-  }
-  
   .group.expanded {
     min-height: 32rem;
   }
@@ -1020,9 +1039,9 @@ main:focus { outline: none; }
   }
 
   .markdown-body tr {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 8px;
+    background: var(--ci-control-bg);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-md);
     margin-bottom: 0.6rem;
     padding: 0.35rem 0.15rem;
   }
@@ -1038,7 +1057,7 @@ main:focus { outline: none; }
     font-size: 0.62rem;
     letter-spacing: 0.09em;
     text-transform: uppercase;
-    color: rgba(226, 232, 240, 0.55);
+    color: var(--muted-foreground);
     margin-bottom: 0.1rem;
   }
 
@@ -1050,16 +1069,6 @@ main:focus { outline: none; }
   }
 
   .markdown-body td:first-child::before { display: none; }
-}
-
-@media (min-width: 1200px) {
-  .group {
-    width: calc(33.333% - 1rem);
-  }
-  
-  .group.expanded {
-    max-width: 1400px;
-  }
 }
 
 /* ===========================================
@@ -1081,17 +1090,9 @@ main:focus { outline: none; }
   }
 }
 
-/* ===========================================
-   CARD HOVER EFFECTS (non-expanded)
-   =========================================== */
-
-.group:not(.expanded):hover {
-  transform: translateY(-4px);
-  z-index: 2;
-}
-
-.group:not(.expanded):hover .card-inner {
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+@media (prefers-reduced-motion: reduce) {
+  .card-inner, .card-front, .card-back { transition: none; }
+  .group.expanded .markdown-body { animation: none; }
 }
 
 /* ===========================================
@@ -1101,7 +1102,7 @@ main:focus { outline: none; }
 .markdown-body {
   /* Standards-based scrollbar styling (e.g., Firefox) */
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+  scrollbar-color: var(--input) transparent;
 }
 
 .markdown-body::-webkit-scrollbar {
@@ -1113,10 +1114,10 @@ main:focus { outline: none; }
 }
 
 .markdown-body::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--input);
   border-radius: 3px;
 }
 
 .markdown-body::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: var(--input);
 }

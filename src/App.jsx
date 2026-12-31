@@ -1,4 +1,9 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Activity, BookOpen, Bot, CircuitBoard, CodeXml, Cpu, Database, Download, Gamepad2, Globe,
+  House, Library, LockKeyhole, MessagesSquare, Monitor, NotebookPen, Palette, PanelsTopLeft,
+  Plug, Search, SearchX, Workflow, X
+} from '@companionintelligence/icons';
 import Card from './components/Card';
 import MiniSearch from 'minisearch';
 import { loadShelf } from './lib/shelves';
@@ -52,9 +57,7 @@ const CARD_CONFIGS = [
     id: 'ai-assisted-code-dev',
     title: 'Developer Tooling & Code Assistants',
     backgroundImage: bg2,
-    borderColor: '#58ebbf',
-    hoverColor: '88, 235, 191',
-    baseColor: '36, 72, 89',
+    icon: CodeXml,
     markdownPath: '/markdown/developer-tooling.md',
     containerId: 'card-ai-assisted-code-dev'
   },
@@ -62,9 +65,7 @@ const CARD_CONFIGS = [
     id: 'ai-agents',
     title: 'AI Agents, Research & Models',
     backgroundImage: bg1,
-    borderColor: '#8b5cf6',
-    hoverColor: '139, 92, 246',
-    baseColor: '45, 27, 78',
+    icon: Bot,
     markdownPath: '/markdown/ai-agents.md',
     containerId: 'card-ai-agents'
   },
@@ -72,9 +73,7 @@ const CARD_CONFIGS = [
     id: 'mcp-servers',
     title: 'MCP Servers & Connectors',
     backgroundImage: bg11,
-    borderColor: '#60d9ff',
-    hoverColor: '96, 217, 255',
-    baseColor: '9, 67, 109',
+    icon: Plug,
     markdownPath: '/markdown/mcp-servers.md',
     containerId: 'card-mcp-servers'
   },
@@ -82,9 +81,7 @@ const CARD_CONFIGS = [
     id: 'eval-observability',
     title: 'Evals, Observability & Tracing',
     backgroundImage: bg12,
-    borderColor: '#bea9ff',
-    hoverColor: '190, 169, 255',
-    baseColor: '58, 63, 108',
+    icon: Activity,
     markdownPath: '/markdown/evals-observability.md',
     containerId: 'card-eval-observability'
   },
@@ -92,9 +89,7 @@ const CARD_CONFIGS = [
     id: 'local-first-ai-tools',
     title: 'Local AI Apps & Model Managers',
     backgroundImage: bg1,
-    borderColor: '#3784ff',
-    hoverColor: '55, 132, 255',
-    baseColor: '7, 21, 51',
+    icon: Cpu,
     markdownPath: '/markdown/local-ai-apps.md',
     containerId: 'card-local-first-ai-tools'
   },
@@ -102,9 +97,7 @@ const CARD_CONFIGS = [
     id: 'cutting-edge-databases',
     title: 'Data Platforms, Backup & Sync',
     backgroundImage: bg3,
-    borderColor: '#4290e3',
-    hoverColor: '66, 144, 227',
-    baseColor: '52, 52, 78',
+    icon: Database,
     markdownPath: '/markdown/data-platforms.md',
     containerId: 'card-cutting-edge-databases'
   },
@@ -112,9 +105,7 @@ const CARD_CONFIGS = [
     id: 'embeddings-vector',
     title: 'Embeddings & Vector Pipelines',
     backgroundImage: bg13,
-    borderColor: '#82ffff',
-    hoverColor: '130, 255, 255',
-    baseColor: '15, 113, 122',
+    icon: Workflow,
     markdownPath: '/markdown/embeddings-vector.md',
     containerId: 'card-embeddings-vector'
   },
@@ -122,9 +113,7 @@ const CARD_CONFIGS = [
     id: 'top-public-data-sources',
     title: 'Knowledge, Notes & Productivity',
     backgroundImage: bg4,
-    borderColor: '#ff6b6b',
-    hoverColor: '255, 107, 107',
-    baseColor: '89, 36, 36',
+    icon: NotebookPen,
     markdownPath: '/markdown/knowledge-notes.md',
     containerId: 'card-top-public-data-sources'
   },
@@ -132,9 +121,7 @@ const CARD_CONFIGS = [
     id: 'ai-art-gen',
     title: 'Creative Media & AI Art',
     backgroundImage: bg5,
-    borderColor: '#ffd93d',
-    hoverColor: '255, 217, 61',
-    baseColor: '89, 76, 36',
+    icon: Palette,
     markdownPath: '/markdown/creative-media.md',
     containerId: 'card-ai-art-gen'
   },
@@ -142,9 +129,7 @@ const CARD_CONFIGS = [
     id: 'speech-tts-stt',
     title: 'Communication, Speech & Collaboration',
     backgroundImage: bg6,
-    borderColor: '#6bcf7f',
-    hoverColor: '107, 207, 127',
-    baseColor: '36, 89, 45',
+    icon: MessagesSquare,
     markdownPath: '/markdown/speech-collaboration.md',
     containerId: 'card-speech-tts-stt'
   },
@@ -152,9 +137,7 @@ const CARD_CONFIGS = [
     id: 'ai-video-games',
     title: 'Entertainment, Games & Social',
     backgroundImage: bg9,
-    borderColor: '#34d399',
-    hoverColor: '52, 211, 153',
-    baseColor: '36, 89, 67',
+    icon: Gamepad2,
     markdownPath: '/markdown/entertainment-games.md',
     containerId: 'card-ai-video-games'
   },
@@ -162,9 +145,7 @@ const CARD_CONFIGS = [
     id: 'xr-spatial',
     title: 'Desktop Systems & Windowing',
     backgroundImage: bg4,
-    borderColor: '#06b6d4',
-    hoverColor: '6, 182, 212',
-    baseColor: '22, 67, 78',
+    icon: PanelsTopLeft,
     markdownPath: '/markdown/desktop-systems.md',
     containerId: 'card-xr-spatial'
   },
@@ -172,9 +153,7 @@ const CARD_CONFIGS = [
     id: 'vm-browser-automation',
     title: 'Browsers, Automation & Virtualization',
     backgroundImage: bg8,
-    borderColor: '#fb7185',
-    hoverColor: '251, 113, 133',
-    baseColor: '89, 45, 54',
+    icon: Globe,
     markdownPath: '/markdown/browsers-automation.md',
     containerId: 'card-vm-browser-automation'
   },
@@ -182,9 +161,7 @@ const CARD_CONFIGS = [
     id: 'networking-vpn',
     title: 'Security, Privacy & Network Access',
     backgroundImage: bg7,
-    borderColor: '#a78bfa',
-    hoverColor: '167, 139, 250',
-    baseColor: '67, 56, 89',
+    icon: LockKeyhole,
     markdownPath: '/markdown/security-network.md',
     containerId: 'card-networking-vpn'
   },
@@ -192,9 +169,7 @@ const CARD_CONFIGS = [
     id: 'home-automation',
     title: 'Self-Hosting, Home Server & Smart Home',
     backgroundImage: bg10,
-    borderColor: '#fbbf24',
-    hoverColor: '251, 191, 36',
-    baseColor: '89, 67, 36',
+    icon: House,
     markdownPath: '/markdown/self-hosting.md',
     containerId: 'card-home-automation'
   },
@@ -202,9 +177,7 @@ const CARD_CONFIGS = [
     id: 'maker-hardware',
     title: 'Hardware, STEM & Edge Labs',
     backgroundImage: bg3,
-    borderColor: '#f97316',
-    hoverColor: '249, 115, 22',
-    baseColor: '78, 45, 22',
+    icon: CircuitBoard,
     markdownPath: '/markdown/hardware-edge.md',
     containerId: 'card-maker-hardware'
   }
@@ -458,7 +431,7 @@ const App = () => {
       </a>
 
       <header className="site-header">
-        <div className="container px-4 mx-auto sm:px-6 lg:px-8">
+        <div className="page-width">
           <div className="topbar">
             {/* The way back to the main site. The mark is decorative: the link's
                 name is the words beside it. */}
@@ -469,20 +442,22 @@ const App = () => {
 
             <nav className="topnav" aria-label="Companion Intelligence">
               <a className="topnav-link" href={DOCS_URL}>
-                Docs
+                <BookOpen aria-hidden="true" />Docs
               </a>
               <a className="cta cta-secondary" href={DOWNLOAD_URL}>
-                {DOWNLOAD_LABEL}
+                <Download aria-hidden="true" />{DOWNLOAD_LABEL}
               </a>
               <a className="cta cta-primary" href={BUY_URL}>
-                {BUY_LABEL}
+                <Monitor aria-hidden="true" />{BUY_LABEL}
               </a>
             </nav>
           </div>
 
           <div className="hero">
-            <h1 className="hero-title">{keepCompoundsTogether(HEADLINE)}</h1>
-            <p className="hero-lede">{LEDE}</p>
+            <div>
+              <h1 className="hero-title">{keepCompoundsTogether(HEADLINE)}</h1>
+              <p className="hero-lede">{LEDE}</p>
+            </div>
 
             {/* Search Bar */}
             <form
@@ -496,7 +471,7 @@ const App = () => {
                   type="text"
                   placeholder="Search the Spellbook..."
                   aria-label="Search the Spellbook"
-                  className="app-search-input w-full h-12 pl-4 pr-12 transition rounded-lg shadow-md"
+                  className="app-search-input w-full h-12 pl-4 pr-12 transition"
                   autoComplete="off"
                   spellCheck="false"
                   value={searchQuery}
@@ -506,23 +481,18 @@ const App = () => {
                   type="button"
                   className="app-search-button absolute transition right-3"
                   aria-label={searchQuery.trim() ? 'Clear search' : 'Search'}
-                  onClick={() => setSearchQuery('')}
+                  onClick={(e) => {
+                    setSearchQuery('');
+                    e.currentTarget.form.querySelector('input').focus();
+                  }}
                 >
-                  {searchQuery.trim() ? (
-                    <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true" focusable="false">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  ) : (
-                    <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true" focusable="false">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
-                    </svg>
-                  )}
+                  {searchQuery.trim() ? <X aria-hidden="true" /> : <Search aria-hidden="true" />}
                 </button>
               </div>
               {/* The slot is always there, so the note arriving (and leaving once the
                   index is built) does not push the shelves down and back up. */}
               <div className="app-search-slot">
-                {(isIndexing || indexError || missingShelves.length > 0) && (
+                {isIndexing || indexError || missingShelves.length > 0 ? (
                   <div
                     className={`app-search-note${indexError ? ' is-error' : ''}`}
                     role={indexError ? 'alert' : 'status'}
@@ -532,6 +502,11 @@ const App = () => {
                       : isIndexing
                         ? 'Indexing spellbook for search…'
                         : `Search is missing ${missingShelves.length === 1 ? 'one shelf' : `${missingShelves.length} shelves`}: ${missingShelves.join(', ')}.`}
+                  </div>
+                ) : (
+                  <div className="catalog-count" aria-hidden="true">
+                    <Library aria-hidden="true" />
+                    {searchStatus || `${distinctTools} tools across ${cardConfigs.length} shelves`}
                   </div>
                 )}
               </div>
@@ -544,11 +519,12 @@ const App = () => {
       </header>
 
       {/* Main Content */}
-      <main id="shelves" tabIndex={-1} className="container p-4 mx-auto sm:p-6 lg:p-8">
-        <div className="flex flex-wrap justify-center gap-8" id="cards-container">
+      <main id="shelves" tabIndex={-1} className="page-width">
+        <div id="cards-container">
           {noResults ? (
             <div className="no-results-panel">
               <div className="no-results-head">
+                <SearchX aria-hidden="true" />
                 <div className="no-results-title">
                   Nothing on the shelves matches “{searchQuery.trim()}”
                 </div>
@@ -581,9 +557,9 @@ const App = () => {
                     <button
                       type="button"
                       className="no-results-shelf"
-                      style={{ borderColor: cfg.borderColor }}
                       onClick={() => goToShelf(cfg.containerId)}
                     >
+                      <cfg.icon aria-hidden="true" />
                       <span className="no-results-shelf-name">{cfg.title}</span>
                       {shelfSizes.has(cfg.id) ? (
                         <span className="no-results-shelf-count">
@@ -611,9 +587,7 @@ const App = () => {
                 key={config.id}
                 title={config.title}
                 backgroundImage={config.backgroundImage}
-                borderColor={config.borderColor}
-                hoverColor={config.hoverColor}
-                baseColor={config.baseColor}
+                icon={config.icon}
                 markdownPath={config.markdownPath}
                 containerId={config.containerId}
                 searchMode={Boolean(query)}
@@ -633,7 +607,7 @@ const App = () => {
       </main>
 
       <footer className="site-footer">
-        <div className="container px-4 mx-auto sm:px-6 lg:px-8">
+        <div className="page-width">
           {/* The same two calls to action as the header, where a reader who has
               read to the bottom of sixteen shelves is looking for what to do next. */}
           <section className="cta-band" aria-labelledby="cta-band-title">
@@ -646,10 +620,10 @@ const App = () => {
             </div>
             <div className="cta-band-actions">
               <a className="cta cta-secondary" href={DOWNLOAD_URL}>
-                {DOWNLOAD_LABEL}
+                <Download aria-hidden="true" />{DOWNLOAD_LABEL}
               </a>
               <a className="cta cta-primary" href={BUY_URL}>
-                {BUY_LABEL}
+                <Monitor aria-hidden="true" />{BUY_LABEL}
               </a>
             </div>
           </section>
