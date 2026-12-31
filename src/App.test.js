@@ -157,6 +157,11 @@ describe('page structure', () => {
 });
 
 describe('shelves', () => {
+  it('keeps shelf icons decorative and the available tool count visible', () => {
+    expect($$('.card-front .shelf-icon[aria-hidden="true"]')).toHaveLength(16);
+    expect($$('.catalog-count')[0].textContent).toMatch(/^\d+ tools across 16 shelves$/);
+  });
+
   it('are sixteen real buttons, each closed and pointing at its own contents', () => {
     const buttons = $$('button.card-open-btn');
     expect(buttons).toHaveLength(16);

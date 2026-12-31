@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import classNames from 'classnames';
+import { ArrowRight, X } from 'lucide-react';
 import useShelf from '../hooks/useShelf';
 import { prepareCardBody } from '../lib/cardContent';
 
@@ -11,9 +12,7 @@ const prefersReducedMotion = () =>
 const Card = ({
   title,
   backgroundImage,
-  borderColor,
-  hoverColor,
-  baseColor,
+  icon: Icon,
   markdownPath,
   containerId,
   searchMode = false,
@@ -97,10 +96,6 @@ const Card = ({
     closeCard();
   };
 
-  // Everything a face needs to paint itself: a flat colour until the picture
-  // arrives, and the shelf's own hue for the hover/focus ring.
-  const faceStyle = { backgroundColor: `rgb(${baseColor})` };
-
   return (
     <div
       ref={cardRef}
@@ -109,7 +104,6 @@ const Card = ({
       // which is rotated out of the flow when the card is closed).
       id={containerId ? `shelf-${containerId}` : undefined}
       className={classNames('group', { expanded: isOpen, 'search-result': isSearchResult })}
-      style={{ '--shelf-hover': hoverColor }}
     >
       {/* Close button - only visible when expanded */}
       {isOpen && (
@@ -120,28 +114,17 @@ const Card = ({
           onClick={handleClose}
           aria-label={`Close ${title}`}
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-6 w-6"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+          <X aria-hidden="true" />
         </button>
       )}
 
-      <div className="card-inner rounded-xl border-2 shadow-xl" style={{ borderColor }}>
+      <div className="card-inner">
         {/* Front Face.
             The face is clickable anywhere (mouse and touch), but the control a
             keyboard or a screen reader reaches is the button inside the title:
             a div with an onClick is not focusable and has no role. */}
         <div
-          className="card-front p-6 text-center flex flex-col justify-center items-center cursor-pointer"
-          style={faceStyle}
+          className="card-front cursor-pointer"
           onClick={openCard}
         >
           {/* Shelf art. Loaded as the card nears the viewport (native lazy
@@ -154,20 +137,10 @@ const Card = ({
             decoding="async"
             draggable="false"
           />
-          {/* Dark overlay */}
-          <div
-            className="absolute inset-0 rounded-xl"
-            style={{ background: `rgba(${baseColor}, 0.8)` }}
-          />
-          {/* Hover / focus ring. Hover used to fade a bright overlay of the
-              shelf's colour in under the white text, which took the title, the
-              count and the chips down to 1.6-3.7:1 on 13 of 16 shelves. The
-              dark overlay above is what the text is measured against, so it
-              stays as it is and hover is signalled by a ring and glow instead. */}
-          <div className="card-ring absolute inset-0 rounded-xl" aria-hidden="true" />
           {/* Title + what is on the shelf */}
           <div className="relative z-10 card-front-body">
-            <h2 className="text-2xl font-bold text-white">
+            <Icon className="shelf-icon" aria-hidden="true" />
+            <h2>
               <button
                 type="button"
                 ref={openButtonRef}
@@ -201,7 +174,7 @@ const Card = ({
               ) : null}
             </div>
             <p className="card-front-cue" aria-hidden="true">
-              Open shelf
+              Open shelf <ArrowRight aria-hidden="true" />
             </p>
           </div>
         </div>
@@ -210,30 +183,15 @@ const Card = ({
             the accessibility tree (inert, plus visibility:hidden in CSS):
             backface-visibility only hides it from the eye. */}
         <div
-          className="card-back text-white flex flex-col"
-          style={faceStyle}
+          className="card-back flex flex-col"
           inert={isOpen || isSearchResult ? undefined : ''}
         >
-          <img
-            className="card-art"
-            src={backgroundImage}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            draggable="false"
-          />
-          {/* Dark overlay for readability */}
-          <div
-            className="absolute inset-0 rounded-xl pointer-events-none"
-            style={{ background: `rgba(${baseColor}, 0.92)` }}
-          />
-
           {/* Content */}
-          <div className="relative z-10 w-full h-full px-6 py-8" id={containerId}>
+          <div className="relative z-10 w-full shelf-content" id={containerId}>
             {isSearchResult ? (
               <div className="search-snippet">
                 <div className="search-snippet-header">
-                  <h2 className="text-xl font-bold text-white">{title}</h2>
+                  <h2><Icon aria-hidden="true" />{title}</h2>
                   {searchMeta?.query ? (
                     <div className="search-snippet-subtitle">
                       <span className="opacity-90">Matches for</span>{' '}
@@ -255,11 +213,11 @@ const Card = ({
               </div>
             ) : !hasOpened ? null : loading ? (
               <div className="flex items-center justify-center h-64" role="status">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white"></div>
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-current"></div>
                 <span className="ml-3 text-sm">Loading content...</span>
               </div>
             ) : error ? (
-              <div className="flex items-center justify-center h-64 text-red-400" role="alert">
+              <div className="flex items-center justify-center h-64 shelf-error" role="alert">
                 <span className="text-sm">{error}</span>
               </div>
             ) : (

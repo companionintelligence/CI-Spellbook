@@ -1,9 +1,5 @@
-/* The offline page (public/offline/index.html), shown by the service worker when a page
-   load cannot reach the network. It is copied to dist/ as it is, so it cannot import the
-   token layer; these are the canon dark values written out:
-     --foreground #e8f2f4, --primary #c5e8dc, --primary-foreground #041620
-   and the page gradient from src/styles.css, so the screen does not change colour when
-   the app comes back. */
+/* The service worker caches only this CSS, the offline HTML and the brand mark.
+   src/lib/site.test.js verifies this offline palette against CI-Common. */
 :root { color-scheme: dark; }
 
 html,
@@ -17,8 +13,7 @@ body {
   place-items: center;
   padding: 1.5rem;
   box-sizing: border-box;
-  background-color: #071533;
-  background-image: linear-gradient(135deg, #071533 0%, #34344e 50%, #244859 100%);
+  background-color: #020f18;
   color: #e8f2f4;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
@@ -44,7 +39,7 @@ p {
   margin-top: 0.75rem;
   padding: 0.65rem 1.25rem;
   border-radius: 0.5rem;
-  background: #c5e8dc;
+  background: #3ae7ba;
   color: #041620;
   font-weight: 600;
   text-decoration: none;

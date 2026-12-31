@@ -42,7 +42,7 @@
 //
 // Served from the site root so its scope is the whole origin.
 
-const CACHE = 'ci-spellbook-offline-4909cbee3b4f';
+const CACHE = 'ci-spellbook-offline-f41ce9682d97';
 const OFFLINE_URL = '/offline/';
 const PRECACHE = [OFFLINE_URL, '/offline/offline.css', '/offline/mark.svg'];
 

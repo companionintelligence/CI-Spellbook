@@ -8,8 +8,8 @@
   "scope": "/",
   "display": "standalone",
   "categories": ["productivity", "utilities"],
-  "background_color": "#071533",
-  "theme_color": "#071533",
+  "background_color": "#020f18",
+  "theme_color": "#020f18",
   "icons": [
     {
       "src": "/logo/mark-192.png",

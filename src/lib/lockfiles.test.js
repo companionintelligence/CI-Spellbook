@@ -73,10 +73,13 @@ describe('lockfiles', () => {
     });
 
     it('a transitive canon package that differs, even though no direct dependency does', () => {
+      let installed;
       const problems = withLock('package-lock.json', (lock) => {
-        lock.packages['node_modules/@companionintelligence/content'].version = '1.0.1';
+        const content = lock.packages['node_modules/@companionintelligence/content'];
+        installed = content.version;
+        content.version = '0.0.0-test';
       });
-      expect(problems.join('\n')).toContain('@companionintelligence/content is 1.0.1 in package-lock.json but 1.0.0 in deno.lock');
+      expect(problems.join('\n')).toContain(`@companionintelligence/content is 0.0.0-test in package-lock.json but ${installed} in deno.lock`);
     });
 
     it('a runtime dependency that resolves differently', () => {
